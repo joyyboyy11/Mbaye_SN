@@ -12,10 +12,10 @@ Ouvre `index.html` dans ton navigateur (double-clic). Aucun outil à installer.
 - `js/app.js`    : données, affichage, filtres, formulaire
 
 ## Limites actuelles
-Les annonces sont enregistrées dans le navigateur (localStorage) et les prix sont des exemples.
+Les annonces sont stockées dans Supabase (table `annonces`). Les prix du jour sont encore des exemples.
 
 ## Prochaines étapes
-1. Créer un projet Supabase (table `annonces`) et remplacer `loadMine` / `saveMine` dans `js/app.js`
+1. Table `prix_marche` pour les prix du jour
 2. Connexion par numéro de téléphone
 3. Photos des produits, météo (API Open-Meteo)
 4. Héberger sur Netlify, Vercel ou GitHub Pages

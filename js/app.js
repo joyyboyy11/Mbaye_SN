@@ -1,11 +1,9 @@
-// Données et stockage (à remplacer par Supabase plus tard)
-var KEY = "ndaw-mbay-ads";
-var SEED = [
-  {produit:"Oignon",   qte:800,  prix:350, zone:"Notto",     tel:"221770000001"},
-  {produit:"Tomate",   qte:300,  prix:420, zone:"Mboro",     tel:"221770000002"},
-  {produit:"Arachide", qte:1500, prix:480, zone:"Thiès",     tel:"221770000003"},
-  {produit:"Mil",      qte:600,  prix:300, zone:"Tivaouane", tel:"221770000004"}
-];
+// Connexion Supabase (la clé « anon » peut être publique : la sécurité vient des règles RLS)
+var SUPABASE_URL = "https://gilmatfafoijjpxvwvdi.supabase.co";
+var SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdpbG1hdGZhZm9pampweHZ3dmRpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0MjA5MzksImV4cCI6MjExMjk5NjkzOX0.-_pfSRXRvzy1HUwi-DRDTtfl4qoYv5f5wjlzgRnT4Q0";
+var db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+var ADS = [];
 var PRICES = [
   ["Oignon","Marché de Thiès",340,"Aujourd’hui"],
   ["Tomate","Marché de Thiès",410,"Aujourd’hui"],
@@ -13,22 +11,20 @@ var PRICES = [
   ["Mil","Marché de Mbour",310,"Hier"]
 ];
 
-function loadMine() {
-  try { var a = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(a) ? a : []; }
-  catch (e) { return []; }
-}
-function saveMine(list) {
-  try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {}
-}
-function allAds() { return loadMine().concat(SEED); }
-
 function esc(t) { var d = document.createElement("div"); d.textContent = t; return d.innerHTML; }
 
-// Page d'accueil
-function fillSelect(id, key, ads) {
+async function loadAds() {
+  var res = await db.from("annonces").select("*").order("created_at", { ascending: false });
+  if (res.error) { console.error(res.error); return null; }
+  return res.data.map(function (r) {
+    return { produit: r.produit, qte: r.quantite_kg, prix: r.prix_kg, zone: r.zone, tel: r.telephone };
+  });
+}
+
+function fillSelect(id, key) {
   var el = document.getElementById(id), cur = el.value, seen = {};
   while (el.options.length > 1) el.remove(1);
-  ads.forEach(function (a) {
+  ADS.forEach(function (a) {
     if (!seen[a[key]]) {
       seen[a[key]] = 1;
       var o = document.createElement("option");
@@ -40,10 +36,9 @@ function fillSelect(id, key, ads) {
 }
 
 function renderAds() {
-  var ads = allAds();
   var p = document.getElementById("fProduit").value;
   var z = document.getElementById("fZone").value;
-  var rows = ads.filter(function (a) { return (!p || a.produit === p) && (!z || a.zone === z); });
+  var rows = ADS.filter(function (a) { return (!p || a.produit === p) && (!z || a.zone === z); });
   var box = document.getElementById("list");
   if (!rows.length) {
     box.innerHTML = '<div class="empty">Aucune annonce pour ce filtre. Changez de produit ou de zone, ou publiez la vôtre.</div>';
@@ -59,29 +54,51 @@ function renderAds() {
   }).join("");
 }
 
-function initHome() {
-  var ads = allAds();
-  fillSelect("fProduit", "produit", ads);
-  fillSelect("fZone", "zone", ads);
-  document.getElementById("fProduit").onchange = renderAds;
-  document.getElementById("fZone").onchange = renderAds;
+async function initHome() {
+  var box = document.getElementById("list");
+  box.innerHTML = '<div class="empty">Chargement des annonces…</div>';
+  var data = await loadAds();
+  if (data === null) {
+    box.innerHTML = '<div class="empty">Impossible de charger les annonces. Vérifiez votre connexion et rechargez la page.</div>';
+  } else {
+    ADS = data;
+    fillSelect("fProduit", "produit");
+    fillSelect("fZone", "zone");
+    document.getElementById("fProduit").onchange = renderAds;
+    document.getElementById("fZone").onchange = renderAds;
+    renderAds();
+  }
   document.getElementById("prices").innerHTML = PRICES.map(function (r) {
     return "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td><td><strong>" + r[2] + " FCFA</strong></td><td>" + r[3] + "</td></tr>";
   }).join("");
-  renderAds();
 }
 
-// Page de publication
 function initPublish() {
-  document.getElementById("form").onsubmit = function (e) {
+  var msg = document.getElementById("msg");
+  document.getElementById("form").onsubmit = async function (e) {
     e.preventDefault();
-    var a = {};
-    new FormData(e.target).forEach(function (v, k) { a[k] = v; });
-    a.produit = a.produit.trim();
-    a.zone = a.zone.trim();
-    var mine = loadMine();
-    mine.unshift(a);
-    saveMine(mine);
+    var form = e.target, f = new FormData(form);
+    var tel = String(f.get("tel")).replace(/\D/g, "");
+    if (tel.length < 9 || tel.length > 15) {
+      msg.textContent = "Numéro invalide : entrez 9 à 15 chiffres avec l’indicatif, par exemple 221771234567.";
+      return;
+    }
+    var btn = form.querySelector("button");
+    btn.disabled = true;
+    msg.textContent = "Publication en cours…";
+    var res = await db.from("annonces").insert({
+      produit: String(f.get("produit")).trim(),
+      quantite_kg: Number(f.get("qte")),
+      prix_kg: Number(f.get("prix")),
+      zone: String(f.get("zone")).trim(),
+      telephone: tel
+    });
+    if (res.error) {
+      console.error(res.error);
+      msg.textContent = "Publication impossible. Vérifiez les champs et votre connexion, puis réessayez.";
+      btn.disabled = false;
+      return;
+    }
     window.location.href = "index.html#annonces";
   };
 }

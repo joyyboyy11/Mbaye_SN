@@ -24,11 +24,13 @@
       <label class="full">Téléphone (avec l’indicatif)<input name="tel" type="tel" required placeholder="221771234567"></label>
       <div class="full"><button class="btn" type="submit">Publier l’annonce</button></div>
     </form>
-    <p class="note">Version de démonstration : vos annonces restent enregistrées uniquement dans votre navigateur.</p>
+    <p class="note" id="msg" role="status"></p>
+    <p class="note">Votre annonce sera visible par tous les visiteurs du site.</p>
   </section>
 
   <footer>Ndaw Mbay · version de test · Thiès, Sénégal</footer>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.min.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
