@@ -34,3 +34,5 @@ form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1
 label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:.92rem}
 form .full{grid-column:1/-1}
 footer{padding:28px 0 40px;color:var(--muted);font-size:.92rem;border-top:1px solid var(--line)}
+.hidden{display:none !important}
+button.link{background:none;border:0;padding:0;font:inherit;color:var(--green);text-decoration:underline;cursor:pointer}

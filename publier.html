@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Publier une annonce – Ndaw Mbay</title>
+<title>Espace producteur – Ndaw Mbay</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="css/style.css">
 </head>
@@ -14,23 +14,55 @@
     <a class="btn alt" href="index.html">Retour aux annonces</a>
   </header>
 
-  <section>
-    <h2>Publier une annonce</h2>
-    <form id="form">
-      <label>Produit<input name="produit" required placeholder="Oignon, tomate, mil…"></label>
-      <label>Quantité (kg)<input name="qte" type="number" min="1" required></label>
-      <label>Prix au kg (FCFA)<input name="prix" type="number" min="1" required></label>
-      <label>Zone<input name="zone" required placeholder="Ex. Notto, Mboro, Thiès"></label>
-      <label class="full">Téléphone (avec l’indicatif)<input name="tel" type="tel" required placeholder="221771234567"></label>
-      <div class="full"><button class="btn" type="submit">Publier l’annonce</button></div>
+  <section id="authBox">
+    <h2>Connexion</h2>
+    <form id="phoneForm">
+      <label class="full">Votre numéro de téléphone<input id="phone" type="tel" inputmode="tel" required placeholder="77 123 45 67"></label>
+      <div class="full"><button class="btn" type="submit">Recevoir le code par SMS</button></div>
     </form>
-    <p class="note" id="msg" role="status"></p>
-    <p class="note">Votre annonce sera visible par tous les visiteurs du site.</p>
+    <form id="codeForm" class="hidden">
+      <label class="full">Code reçu par SMS<input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" pattern="[0-9]{6,8}" required></label>
+      <div class="full row"><button class="btn" type="submit">Valider</button><button class="btn alt" type="button" id="changeNum">Changer de numéro</button></div>
+    </form>
+    <p class="note" id="authMsg" role="status"></p>
   </section>
+
+  <div id="app" class="hidden">
+    <p class="note">Connecté avec <strong id="who"></strong> · <button class="link" id="logout" type="button">Se déconnecter</button></p>
+
+    <section>
+      <h2>Publier une annonce</h2>
+      <form id="form">
+        <label>Produit<input name="produit" required minlength="2" maxlength="60" placeholder="Oignon, tomate, mil…"></label>
+        <label>Quantité (kg)<input name="qte" type="number" min="1" max="1000000" step="1" required></label>
+        <label>Prix au kg (FCFA)<input name="prix" type="number" min="1" max="10000000" step="1" required></label>
+        <label>Zone<input name="zone" required minlength="2" maxlength="80" placeholder="Ex. Notto, Mboro, Thiès"></label>
+        <label class="full">Téléphone affiché sur l’annonce (avec l’indicatif)<input id="tel" name="tel" type="tel" required placeholder="221771234567"></label>
+        <div class="full"><button class="btn" type="submit">Publier l’annonce</button></div>
+      </form>
+      <p class="note" id="msg" role="status"></p>
+    </section>
+
+    <section>
+      <h2>Signaler un prix du marché</h2>
+      <form id="priceForm">
+        <label>Produit<input name="produit" required minlength="2" maxlength="60" placeholder="Oignon"></label>
+        <label>Marché<input name="marche" required minlength="2" maxlength="80" placeholder="Marché de Thiès"></label>
+        <label>Prix au kg (FCFA)<input name="prix" type="number" min="1" max="10000000" step="1" required></label>
+        <div class="full"><button class="btn" type="submit">Envoyer le prix</button></div>
+      </form>
+      <p class="note" id="priceMsg" role="status"></p>
+    </section>
+
+    <section>
+      <h2>Mes annonces</h2>
+      <div class="grid" id="mine"></div>
+    </section>
+  </div>
 
   <footer>Ndaw Mbay · version de test · Thiès, Sénégal</footer>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.min.js"></script>
+<script src="js/supabase.min.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
