@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Ndaw Mbay – Vendre et acheter direct des producteurs</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="band"></div>
+<div class="wrap">
+  <header class="top">
+    <a class="logo" href="index.html">Ndaw Mbay</a>
+    <a class="btn alt" href="publier.html">Publier une annonce</a>
+  </header>
+
+  <div class="hero">
+    <h1>Vendez vos récoltes sans intermédiaire.</h1>
+    <p>Les producteurs de la région de Thiès publient ce qu’ils ont à vendre. Les acheteurs voient le prix, la quantité et appellent directement.</p>
+    <div class="row">
+      <a class="btn" href="#annonces">Voir les annonces</a>
+      <a class="btn alt" href="#prix">Prix du jour</a>
+    </div>
+  </div>
+
+  <section id="annonces">
+    <h2>Annonces</h2>
+    <div class="filters">
+      <select id="fProduit" aria-label="Produit"><option value="">Tous les produits</option></select>
+      <select id="fZone" aria-label="Zone"><option value="">Toutes les zones</option></select>
+    </div>
+    <div class="grid" id="list"></div>
+  </section>
+
+  <section id="prix">
+    <h2>Prix du jour</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Produit</th><th>Marché</th><th>Prix au kg</th><th>Mis à jour</th></tr></thead>
+        <tbody id="prices"></tbody>
+      </table>
+    </div>
+    <p class="note">Prix donnés à titre d’exemple. Ils seront remplacés par les relevés des contributeurs de chaque marché.</p>
+  </section>
+
+  <footer>Ndaw Mbay · version de test · Thiès, Sénégal</footer>
+</div>
+<script src="js/app.js"></script>
+</body>
+</html>
