@@ -4,47 +4,90 @@
 <meta charset="utf-8">
 <title>Ndaw Mbay – Vendre et acheter direct des producteurs</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Annonces de récoltes et prix du jour au marché, région de Thiès (Sénégal). Appelez directement les producteurs.">
+<meta name="theme-color" content="#1f4d3a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700;800&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <div class="band"></div>
-<div class="wrap">
-  <header class="top">
-    <a class="logo" href="index.html">Ndaw Mbay</a>
-    <a class="btn alt" href="publier.html">Espace producteur</a>
-  </header>
+<header class="top">
+  <div class="wrap in">
+    <a class="logo" href="index.html"><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#1f4d3a"/><circle cx="25" cy="9" r="4" fill="#e8b53c"/><path d="M17 27V15" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M17 18c0-4.5 3.2-7 8-7 0 4.7-3.2 7.700-8 7zM17 21c0-3.600-2.400-5.600-6.500-5.600 0 3.800 2.600 6 6.500 5.600z" fill="#fff"/></svg><span>Ndaw Mbay</span></a>
+    <nav class="menu" aria-label="Navigation">
+      <a class="lnk" href="#annonces">Annonces</a>
+      <a class="lnk" href="#prix">Prix du jour</a>
+      <a class="btn alt sm" href="publier.html">Espace producteur</a>
+    </nav>
+  </div>
+</header>
 
+<main class="wrap">
   <div class="hero">
-    <h1>Vendez vos récoltes sans intermédiaire.</h1>
-    <p>Les producteurs de la région de Thiès publient ce qu’ils ont à vendre. Les acheteurs voient le prix, la quantité et appellent directement.</p>
-    <div class="row">
-      <a class="btn" href="#annonces">Voir les annonces</a>
-      <a class="btn alt" href="#prix">Prix du jour</a>
+    <div>
+      <span class="eyebrow">🌱 Région de Thiès</span>
+      <h1>Vendez vos récoltes <em>sans intermédiaire.</em></h1>
+      <p class="lead">Les producteurs publient ce qu’ils ont à vendre. Les acheteurs voient le prix et la quantité, puis appellent directement.</p>
+      <div class="row">
+        <a class="btn" href="#annonces">Voir les annonces</a>
+        <a class="btn sun" href="publier.html">Je suis producteur</a>
+      </div>
+      <ul class="trust"><li>Gratuit</li><li>Contact direct</li><li>Prix du marché</li></ul>
+    </div>
+    <div class="art" aria-hidden="true">
+      <svg viewBox="0 0 400 220" role="img">
+        <circle cx="300" cy="62" r="34" fill="#e8b53c"/>
+        <circle cx="300" cy="62" r="50" fill="#e8b53c" opacity=".22"/>
+        <path d="M0 120c70-40 150-40 220-10s130 20 180-5v115H0z" fill="#2c6b50" opacity=".55"/>
+        <path d="M0 150c80-30 160-26 240 0s110 18 160 0v70H0z" fill="#1f4d3a" opacity=".8"/>
+        <path d="M0 185c90-22 170-18 250 2s110 8 150-4v37H0z" fill="#16392a"/>
+        <g stroke="#e8b53c" stroke-width="3" stroke-linecap="round" opacity=".85"><path d="M60 205v-14M100 207v-16M140 205v-14M180 207v-16M220 205v-14M260 207v-16M300 205v-14M340 207v-16"/></g>
+      </svg>
+      <div class="stats">
+        <div class="stat"><b id="stat">–</b><span>annonces actives</span></div>
+        <div class="stat"><b>48 h</b><span>prix du marché à jour</span></div>
+      </div>
     </div>
   </div>
 
+  <section id="comment">
+    <div class="sec-head"><div><h2>Comment ça marche</h2><p class="sub">Trois étapes, aucun frais.</p></div></div>
+    <ol class="steps">
+      <li><h3>Le producteur publie</h3><p>Produit, quantité, prix au kg et zone. Connexion par e-mail, en moins d’une minute.</p></li>
+      <li><h3>L’acheteur compare</h3><p>Filtrez par produit et par zone, et regardez le prix du jour au marché.</p></li>
+      <li><h3>Ils s’appellent</h3><p>Un bouton Appeler ou WhatsApp, et l’affaire se conclut directement.</p></li>
+    </ol>
+  </section>
+
   <section id="annonces">
-    <h2>Annonces</h2>
+    <div class="sec-head"><div><h2>Annonces</h2><p class="sub">Les plus récentes d’abord.</p></div><span class="badge" id="count" aria-live="polite"></span></div>
     <div class="filters">
       <select id="fProduit" aria-label="Produit"><option value="">Tous les produits</option></select>
       <select id="fZone" aria-label="Zone"><option value="">Toutes les zones</option></select>
     </div>
-    <div class="grid" id="list"></div>
+    <div class="grid" id="list" aria-live="polite"></div>
   </section>
 
   <section id="prix">
-    <h2>Prix du jour</h2>
+    <div class="sec-head"><div><h2>Prix du jour</h2><p class="sub">Médiane des prix signalés ces 48 dernières heures.</p></div></div>
     <div class="scroll">
-      <table>
+      <table class="stack">
         <thead><tr><th>Produit</th><th>Marché</th><th>Prix au kg</th><th>Mis à jour</th></tr></thead>
         <tbody id="prices"></tbody>
       </table>
     </div>
-    <p class="note">Médiane des prix signalés ces 48 dernières heures. Connectez-vous dans l’espace producteur pour en ajouter.</p>
+    <p class="note">Vous connaissez un prix ? Connectez-vous dans l’espace producteur pour le signaler.</p>
   </section>
 
-  <footer>Ndaw Mbay · version de test · Thiès, Sénégal</footer>
-</div>
+  <div class="cta">
+    <div><h2>Vous cultivez ? Publiez votre récolte.</h2><p>Gratuit, par e-mail, en moins d’une minute.</p></div>
+    <a class="btn sun" href="publier.html">Publier une annonce</a>
+  </div>
+
+  <footer><span>Ndaw Mbay · version de test</span><span>Thiès, Sénégal</span></footer>
+</main>
 <script src="js/supabase.min.js"></script>
 <script src="js/app.js"></script>
 </body>

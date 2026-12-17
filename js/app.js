@@ -7,6 +7,18 @@ function $(id) { return document.getElementById(id); }
 function esc(t) { var d = document.createElement("div"); d.textContent = t; return d.innerHTML; }
 function fr(n) { return Number(n).toLocaleString("fr-FR"); }
 function norm(s) { return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim(); }
+var ICONS = [["oignon","🧅"],["tomate","🍅"],["pomme de terre","🥔"],["patate","🍠"],["carotte","🥕"],["piment","🌶️"],["aubergine","🍆"],["mais","🌽"],["maïs","🌽"],["arachide","🥜"],["mangue","🥭"],["banane","🍌"],["citron","🍋"],["pasteque","🍉"],["melon","🍈"],["chou","🥬"],["salade","🥬"],["concombre","🥒"],["ail","🧄"],["mil","🌾"],["sorgho","🌾"],["riz","🌾"],["niebe","🫘"],["haricot","🫘"],["gombo","🌿"],["bissap","🌺"],["manioc","🥔"]];
+function iconFor(p) { var n = norm(p); for (var i = 0; i < ICONS.length; i++) if (n.indexOf(norm(ICONS[i][0])) !== -1) return ICONS[i][1]; return "🌱"; }
+function skeleton(n) { var h = ""; for (var i = 0; i < n; i++) h += '<div class="ad sk" aria-hidden="true"></div>'; return h; }
+// Colore les messages d'état (succès / erreur) selon leur contenu
+function watchNotes() {
+  var ok = /publiée|Merci|envoyé|enregistré/i, err = /impossible|invalide|incorrect|limite|déjà|erreur/i;
+  document.querySelectorAll(".note[role=status]").forEach(function (el) {
+    new MutationObserver(function () {
+      var t = el.textContent; el.setAttribute("data-k", err.test(t) ? "err" : ok.test(t) ? "ok" : "");
+    }).observe(el, { childList: true, characterData: true, subtree: true });
+  });
+}
 function dbMsg(err, fallback) { return err && err.code === "P0001" && err.message ? err.message : fallback; }
 
 // ---------- Accueil : annonces ----------
@@ -16,7 +28,7 @@ async function loadAds() {
     .order("created_at", { ascending: false }).limit(100);
   if (res.error) { console.error(res.error); return null; }
   return res.data.map(function (r) {
-    return { produit: r.produit, qte: r.quantite_kg, prix: r.prix_kg, zone: r.zone, tel: r.telephone };
+    return { produit: r.produit, qte: r.quantite_kg, prix: r.prix_kg, zone: r.zone, tel: r.telephone, date: r.created_at };
   });
 }
 function fillSelect(id, key) {
@@ -31,13 +43,15 @@ function fillSelect(id, key) {
 function renderAds() {
   var p = $("fProduit").value, z = $("fZone").value;
   var rows = ADS.filter(function (a) { return (!p || norm(a.produit) === p) && (!z || norm(a.zone) === z); });
-  var box = $("list");
-  if (!rows.length) { box.innerHTML = '<div class="empty">Aucune annonce pour ce filtre. Changez de produit ou de zone, ou publiez la vôtre.</div>'; return; }
+  var box = $("list"), c = $("count");
+  if (c) c.textContent = rows.length + (rows.length > 1 ? " annonces" : " annonce");
+  if (!rows.length) { box.innerHTML = '<div class="empty">Aucune annonce pour ce filtre.<br>Changez de produit ou de zone, ou publiez la vôtre.</div>'; return; }
   box.innerHTML = rows.map(function (a) {
     var t = String(a.tel).replace(/\D/g, "");
-    return '<article class="ad"><h3>' + esc(a.produit) + '</h3><div class="price">' + fr(a.prix) + ' FCFA/kg</div>' +
-      '<div class="meta">' + fr(a.qte) + ' kg disponibles · ' + esc(a.zone) + '</div>' +
-      '<div class="acts"><a class="btn" href="tel:+' + t + '">Appeler</a><a class="btn alt" href="https://wa.me/' + t + '">WhatsApp</a></div></article>';
+    return '<article class="ad"><div class="ad-top"><span class="ico" aria-hidden="true">' + iconFor(a.produit) + '</span><div><h3>' + esc(a.produit) + '</h3><span class="zone">📍 ' + esc(a.zone) + '</span></div></div>' +
+      '<div class="price">' + fr(a.prix) + ' <small>FCFA / kg</small></div>' +
+      '<ul class="chips"><li>' + fr(a.qte) + ' kg disponibles</li><li>' + ageLabel(a.date) + '</li></ul>' +
+      '<div class="acts"><a class="btn" href="tel:+' + t + '">📞 Appeler</a><a class="btn alt" href="https://wa.me/' + t + '" rel="noopener">WhatsApp</a></div></article>';
   }).join("");
 }
 
@@ -55,24 +69,25 @@ async function loadPrices() {
   if (!res.data.length) { body.innerHTML = '<tr><td colspan="4">Aucun prix signalé ces 48 dernières heures.</td></tr>'; return; }
   body.innerHTML = res.data.map(function (r) {
     var n = r.nb_signalements;
-    return "<tr><td>" + esc(r.produit) + "</td><td>" + esc(r.marche) + "</td><td><strong>" + fr(r.prix_kg) + " FCFA</strong></td><td>" +
+    return '<tr><td data-label="Produit">' + iconFor(r.produit) + " " + esc(r.produit) + '</td><td data-label="Marché">' + esc(r.marche) + '</td><td data-label="Prix au kg"><strong>' + fr(r.prix_kg) + ' FCFA</strong></td><td data-label="Mis à jour">' +
       ageLabel(r.maj) + " · " + n + " signalement" + (n > 1 ? "s" : "") + "</td></tr>";
   }).join("");
 }
 
 async function initHome() {
-  $("list").innerHTML = '<div class="empty">Chargement des annonces…</div>';
+  $("list").innerHTML = skeleton(3);
   loadPrices();
   var data = await loadAds();
   if (data === null) { $("list").innerHTML = '<div class="empty">Impossible de charger les annonces. Vérifiez votre connexion et rechargez la page.</div>'; return; }
   ADS = data;
+  if ($("stat")) $("stat").textContent = ADS.length;
   fillSelect("fProduit", "produit"); fillSelect("fZone", "zone");
   $("fProduit").onchange = renderAds; $("fZone").onchange = renderAds;
   renderAds();
 }
 
 // ---------- Espace producteur : connexion + publication ----------
-var phoneFull = "", currentUid = null, cooldownTimer = null;
+var emailAddr = "", currentUid = null, cooldownTimer = null;
 function normalizePhone(v) {
   var d = String(v).replace(/\D/g, "");
   if (d.length === 9 && d.charAt(0) === "7") d = "221" + d; // numéro sénégalais sans indicatif
@@ -96,8 +111,7 @@ function setLoggedIn(session) {
   currentUid = uid;
   show("authBox", !session); show("app", !!session);
   if (session) {
-    $("who").textContent = session.user.phone ? "+" + session.user.phone.replace(/^\+/, "") : "connecté";
-    if (!$("tel").value && session.user.phone) $("tel").value = session.user.phone.replace(/\D/g, "");
+    $("who").textContent = session.user.email || "connecté";
     loadMine(uid);
   } else {
     $("mine").innerHTML = "";
@@ -112,9 +126,10 @@ async function loadMine(uid) {
   box.innerHTML = res.data.map(function (a) {
     var exp = a.expire_le ? new Date(a.expire_le) : null;
     var expired = exp && exp.getTime() < Date.now();
-    var info = exp ? (expired ? " · <strong>Expirée</strong>" : " · expire le " + exp.toLocaleDateString("fr-FR")) : "";
-    return '<article class="ad"><h3>' + esc(a.produit) + '</h3><div class="meta">' + fr(a.quantite_kg) + ' kg · ' + fr(a.prix_kg) + ' FCFA/kg · ' + esc(a.zone) + info + '</div>' +
-      '<div class="acts"><button class="btn alt" data-del="' + Number(a.id) + '">Supprimer</button></div></article>';
+        return '<article class="ad"><div class="ad-top"><span class="ico" aria-hidden="true">' + iconFor(a.produit) + '</span><div><h3>' + esc(a.produit) + '</h3><span class="zone">📍 ' + esc(a.zone) + '</span></div></div>' +
+      '<div class="price">' + fr(a.prix_kg) + ' <small>FCFA / kg</small></div>' +
+      '<ul class="chips"><li>' + fr(a.quantite_kg) + ' kg</li>' + (exp ? (expired ? '<li class="warn">Expirée</li>' : '<li>Expire le ' + exp.toLocaleDateString("fr-FR") + '</li>') : '') + '</ul>' +
+      '<div class="acts"><button class="btn alt sm" data-del="' + Number(a.id) + '">Supprimer</button></div></article>';
   }).join("");
   box.querySelectorAll("[data-del]").forEach(function (b) {
     var armed = false, t;
@@ -135,30 +150,36 @@ async function loadMine(uid) {
 function initPublish() {
   db.auth.onAuthStateChange(function (_e, session) { setTimeout(function () { setLoggedIn(session); }, 0); });
 
-  $("phoneForm").onsubmit = async function (e) {
+  $("emailForm").onsubmit = async function (e) {
     e.preventDefault();
     var btn = e.target.querySelector("button");
     if (btn.disabled) return;
-    phoneFull = normalizePhone($("phone").value);
-    if (!phoneFull) { $("authMsg").textContent = "Numéro invalide. Exemple : 77 123 45 67 ou 221771234567."; return; }
+    emailAddr = $("email").value.trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(emailAddr)) { $("authMsg").textContent = "Adresse e-mail invalide. Exemple : nom@exemple.com."; return; }
     btn.disabled = true; $("authMsg").textContent = "Envoi du code…";
-    var r = await db.auth.signInWithOtp({ phone: phoneFull });
-    if (r.error) { console.error(r.error); $("authMsg").textContent = "Envoi du code impossible. Vérifiez le numéro et réessayez dans une minute."; startCooldown(btn, 30, "Recevoir le code par SMS"); return; }
-    startCooldown(btn, 60, "Recevoir le code par SMS");
-    show("phoneForm", false); show("codeForm", true);
-    $("authMsg").textContent = "Un code a été envoyé par SMS au " + phoneFull + ".";
+    var r = await db.auth.signInWithOtp({ email: emailAddr, options: { shouldCreateUser: true } });
+    if (r.error) {
+      console.error(r.error);
+      $("authMsg").textContent = r.error.status === 429
+        ? "Trop de demandes pour le moment. Patientez un peu avant de redemander un code."
+        : "Envoi du code impossible. Vérifiez l’adresse e-mail et réessayez dans une minute.";
+      startCooldown(btn, 30, "Recevoir le code par e-mail"); return;
+    }
+    startCooldown(btn, 60, "Recevoir le code par e-mail");
+    show("emailForm", false); show("codeForm", true);
+    $("authMsg").textContent = "Un code a été envoyé à " + emailAddr + ". Pensez à regarder les courriers indésirables.";
   };
   $("codeForm").onsubmit = async function (e) {
     e.preventDefault();
     var btn = e.target.querySelector("button[type=submit]");
     if (btn.disabled) return;
     btn.disabled = true; $("authMsg").textContent = "Vérification…";
-    var r = await db.auth.verifyOtp({ phone: phoneFull, token: $("code").value.trim(), type: "sms" });
+    var r = await db.auth.verifyOtp({ email: emailAddr, token: $("code").value.trim(), type: "email" });
     btn.disabled = false;
     if (r.error) { console.error(r.error); $("authMsg").textContent = "Code incorrect ou expiré. Vérifiez-le ou demandez un nouveau code."; return; }
     $("authMsg").textContent = ""; $("code").value = "";
   };
-  $("changeNum").onclick = function () { show("codeForm", false); show("phoneForm", true); $("authMsg").textContent = ""; };
+  $("changeNum").onclick = function () { show("codeForm", false); show("emailForm", true); $("authMsg").textContent = ""; };
   $("logout").onclick = function () { db.auth.signOut(); };
 
   $("form").onsubmit = async function (e) {
@@ -188,5 +209,6 @@ function initPublish() {
   };
 }
 
+watchNotes();
 if ($("list")) initHome();
 if ($("form")) initPublish();
