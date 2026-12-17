@@ -24,17 +24,17 @@
     <div class="panel auth">
       <div class="ico" aria-hidden="true"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
       <h2>Espace producteur</h2>
-      <p class="sub">Votre numéro de téléphone et un code secret à 6 chiffres. Pas d’e-mail, pas de SMS.</p>
+      <p class="sub">Connectez-vous avec votre numéro de téléphone ou votre e-mail, et un mot de passe de votre choix. Aucun code à recevoir.</p>
       <div class="tabs" id="tabs" role="tablist" aria-label="Connexion ou création de compte"><button type="button" role="tab" id="tabLogin" aria-selected="true">J’ai un compte</button><button type="button" role="tab" id="tabSignup" aria-selected="false">Créer mon compte</button></div>
       <form id="authForm" novalidate>
-        <label class="full">Votre numéro de téléphone<input id="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="77 123 45 67"></label>
-        <label class="full">Code secret (6 chiffres)<input id="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" required placeholder="••••••"></label>
-        <label class="full hidden" id="pin2Wrap">Répétez le code secret<input id="pin2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" placeholder="••••••"></label>
-        <div class="full pin-tools"><button type="button" class="link" id="togglePin">Afficher le code</button><span class="hint" id="forgot">Code oublié ? Contactez l’équipe Suuf.</span></div>
+        <label class="full">Numéro de téléphone ou e-mail<input id="identifier" type="text" inputmode="text" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="77 123 45 67  ou  nom@exemple.com"></label>
+        <label class="full">Mot de passe<input id="pwd" type="password" autocomplete="current-password" maxlength="72" required placeholder="Au moins 6 caractères"></label>
+        <label class="full hidden" id="pwd2Wrap">Répétez le mot de passe<input id="pwd2" type="password" autocomplete="new-password" maxlength="72" placeholder="Même mot de passe"></label>
+        <div class="full pin-tools"><button type="button" class="link" id="togglePwd">Afficher le mot de passe</button><span class="hint" id="forgot">Mot de passe oublié ? Contactez l’équipe Suuf.</span></div>
         <div class="full"><button class="btn lg" style="width:100%" type="submit" id="authBtn">Se connecter</button></div>
       </form>
       <p class="note" id="authMsg" role="status"></p>
-      <p class="secure"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v6c0 4.500 3 8 7 9 4-1 7-4.500 7-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Retenez bien votre code : il protège vos annonces.</p>
+      <p class="secure"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v6c0 4.500 3 8 7 9 4-1 7-4.500 7-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Choisissez un mot de passe facile à retenir pour vous, difficile à deviner pour les autres.</p>
     </div>
   </section>
 

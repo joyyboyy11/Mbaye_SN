@@ -13,21 +13,21 @@ Dans Supabase > SQL Editor, exécute **`sql/schema_v3.sql`** (après `schema_v2.
 - limite : 50 annonces / utilisateur, 1 signalement de prix / jour / produit / marché, 20 signalements / jour ;
 - crée la vue `prix_du_jour` (médiane des signalements des 48 dernières heures).
 
-## Connexion : numéro de téléphone + code secret (sans e-mail, sans SMS)
-Le producteur crée son compte avec son **numéro** et un **code secret à 6 chiffres**, puis se reconnecte de la même façon. Rien n'est envoyé : pas de lien, pas de SMS, pas de WhatsApp. En coulisses, le numéro devient un identifiant technique (`221771234567@<domaine>`) et le code sert de mot de passe.
+## Connexion : numéro de téléphone ou e-mail + mot de passe (aucun code à recevoir)
+Le producteur crée son compte avec **son numéro de téléphone ou son e-mail** et **un mot de passe** (6 caractères minimum), puis se reconnecte de la même façon. Aucun code, aucun SMS, aucun lien n'est envoyé. Pour un numéro, le site fabrique en coulisses un identifiant technique (`221771234567@<domaine>`) : le producteur ne le voit jamais.
 
 ### Réglage obligatoire dans Supabase (une seule fois)
 1. Authentication > Sign In / Providers > **Email** : le fournisseur doit être actif.
-2. Dans le même écran, **désactiver « Confirm email »**. Sans cela, le compte est créé mais jamais activé (le site l'affiche).
+2. Dans le même écran, **désactiver « Confirm email »**. Sans cela, les comptes créés restent inactifs tant que l'e-mail n'est pas confirmé (le site l'affiche).
 3. Laisser la longueur minimale du mot de passe à 6 (réglage par défaut).
 
-### Si Supabase refuse l'identifiant technique
-Si la création de compte échoue avec une erreur « invalid email » dans la console du navigateur, remplacez la ligne `var LOGIN_DOMAIN = …` dans `js/app.js` par un domaine que vous possédez, par ex. `var LOGIN_DOMAIN = "suuf.sn";`. Aucun e-mail n'y sera jamais envoyé.
+### Si Supabase refuse l'identifiant technique d'un numéro
+Si la création de compte par numéro échoue avec une erreur « invalid email » dans la console du navigateur, remplacez la ligne `var LOGIN_DOMAIN = …` dans `js/app.js` par un domaine que vous possédez, par ex. `var LOGIN_DOMAIN = "suuf.sn";`. Aucun e-mail n'y sera jamais envoyé. (Les comptes créés avec un vrai e-mail ne sont pas concernés.)
 
 ### Limites à connaître
-- **Code oublié** : pas de récupération automatique. Dans Supabase > Authentication > Users, l'administrateur peut définir un nouveau code (mot de passe) pour l'utilisateur. Ajoutez un numéro WhatsApp de contact dans le texte « Code oublié ? » de `publier.html`.
-- Le numéro n'est pas vérifié par SMS : activez le captcha (ci-dessous) pour limiter les abus.
-- Les anciens comptes créés par e-mail ne peuvent plus se connecter depuis l'écran actuel.
+- **Mot de passe oublié** : pas de récupération automatique pour l'instant. Dans Supabase > Authentication > Users, l'administrateur peut définir un nouveau mot de passe. Ajoutez un numéro WhatsApp de contact dans le texte « Mot de passe oublié ? » de `publier.html`. Plus tard, la réinitialisation par e-mail pourra être ajoutée (elle demande un service d'envoi d'e-mails).
+- Les numéros et e-mails ne sont pas vérifiés : activez le captcha (ci-dessous) pour limiter les abus.
+- Les comptes créés avec la version « code à 6 chiffres » continuent de marcher : leur code est leur mot de passe.
 
 ## Réglages Supabase à faire dans le dashboard
 - Authentication > Attack Protection : activer le captcha.
@@ -35,7 +35,7 @@ Si la création de compte échoue avec une erreur « invalid email » dans la co
 
 ## Structure
 - `index.html` : accueil (hero, étapes, annonces filtrables avec icônes, prix du jour)
-- `publier.html` : connexion par téléphone + code, publication, prix du marché, mes annonces
+- `publier.html` : connexion par numéro ou e-mail + mot de passe, publication, prix du marché, mes annonces
 - `sql/schema_v2.sql`, `sql/schema_v3.sql`
 - `css/style.css`, `js/app.js`, `js/supabase.min.js`
 

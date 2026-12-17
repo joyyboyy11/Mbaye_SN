@@ -97,7 +97,7 @@ async function initHome() {
 
 // ---------- Espace producteur : connexion + publication ----------
 var mode = "login", currentUid = null;
-// Les comptes sont créés à partir du numéro : « 221771234567@<domaine> » + code secret.
+// Connexion par numéro OU e-mail + mot de passe. Un numéro devient « 221771234567@<domaine> ».
 // Aucun e-mail n'est envoyé. Remplacez le domaine par le vôtre si Supabase le refuse (voir README).
 var LOGIN_DOMAIN = SUPABASE_URL.replace(/^https?:\/\//, "").replace(/\/.*$/, "");
 function phoneToEmail(d) { return d + "@" + LOGIN_DOMAIN; }
@@ -178,44 +178,55 @@ function initPublish() {
     mode = m;
     $("tabLogin").setAttribute("aria-selected", String(m === "login"));
     $("tabSignup").setAttribute("aria-selected", String(m === "signup"));
-    show("pin2Wrap", m === "signup"); show("forgot", m === "login");
-    $("pin").setAttribute("autocomplete", m === "login" ? "current-password" : "new-password");
+    show("pwd2Wrap", m === "signup"); show("forgot", m === "login");
+    $("pwd").setAttribute("autocomplete", m === "login" ? "current-password" : "new-password");
     $("authBtn").textContent = m === "login" ? "Se connecter" : "Créer mon compte";
     $("authMsg").textContent = "";
   }
   $("tabLogin").onclick = function () { setMode("login"); };
   $("tabSignup").onclick = function () { setMode("signup"); };
-  ["pin", "pin2"].forEach(function (id) { $(id).oninput = function () { this.value = this.value.replace(/\D/g, "").slice(0, 6); }; });
-  $("togglePin").onclick = function () {
-    var hide = $("pin").type === "password";
-    $("pin").type = hide ? "text" : "password"; $("pin2").type = hide ? "text" : "password";
-    this.textContent = hide ? "Masquer le code" : "Afficher le code";
+  $("togglePwd").onclick = function () {
+    var hide = $("pwd").type === "password";
+    $("pwd").type = hide ? "text" : "password"; $("pwd2").type = hide ? "text" : "password";
+    this.textContent = hide ? "Masquer le mot de passe" : "Afficher le mot de passe";
   };
+
+  // Un numéro devient un identifiant technique ; un e-mail est utilisé tel quel.
+  function readIdentity() {
+    var raw = $("identifier").value.trim();
+    if (raw.indexOf("@") !== -1) {
+      var em = raw.toLowerCase();
+      return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em) ? { email: em, meta: {} } : null;
+    }
+    var d = normalizePhone(raw).replace(/\D/g, "");
+    return d ? { email: phoneToEmail(d), meta: { phone: d } } : null;
+  }
 
   $("authForm").onsubmit = async function (e) {
     e.preventDefault();
     var btn = $("authBtn"); if (btn.disabled) return;
-    var digits = normalizePhone($("phone").value).replace(/\D/g, ""), pin = $("pin").value, msg = $("authMsg");
-    if (!digits) { msg.textContent = "Numéro invalide. Exemple : 77 123 45 67."; return; }
-    if (!/^[0-9]{6}$/.test(pin)) { msg.textContent = "Le code secret doit contenir exactement 6 chiffres."; return; }
-    if (mode === "signup" && pin !== $("pin2").value) { msg.textContent = "Les deux codes ne sont pas identiques."; return; }
+    var id = readIdentity(), pwd = $("pwd").value, msg = $("authMsg");
+    if (!id) { msg.textContent = "Numéro ou e-mail invalide. Exemple : 77 123 45 67 ou nom@exemple.com."; return; }
+    if (pwd.length < 6) { msg.textContent = "Le mot de passe doit contenir au moins 6 caractères."; return; }
+    if (mode === "signup" && pwd !== $("pwd2").value) { msg.textContent = "Les deux mots de passe ne sont pas identiques."; return; }
     var label = btn.textContent; btn.disabled = true;
     msg.textContent = mode === "login" ? "Connexion…" : "Création du compte…";
     var r = mode === "login"
-      ? await db.auth.signInWithPassword({ email: phoneToEmail(digits), password: pin })
-      : await db.auth.signUp({ email: phoneToEmail(digits), password: pin, options: { data: { phone: digits } } });
+      ? await db.auth.signInWithPassword({ email: id.email, password: pwd })
+      : await db.auth.signUp({ email: id.email, password: pwd, options: { data: id.meta } });
     if (r.error) {
       console.error(r.error);
       var t = String(r.error.message || "");
       if (r.error.status === 429) msg.textContent = "Trop de tentatives. Patientez quelques minutes avant de réessayer.";
-      else if (mode === "signup" && /already|registered|exists/i.test(t)) { setMode("login"); msg.textContent = "Ce numéro a déjà un compte : connectez-vous avec votre code."; }
-      else if (mode === "login") msg.textContent = "Numéro ou code incorrect.";
-      else msg.textContent = "Création impossible pour le moment. Vérifiez le numéro et réessayez.";
+      else if (r.error.code === "weak_password") msg.textContent = "Mot de passe trop faible ou trop courant. Choisissez-en un autre.";
+      else if (mode === "signup" && /already|registered|exists/i.test(t)) { setMode("login"); msg.textContent = "Ce numéro ou cet e-mail a déjà un compte : connectez-vous avec votre mot de passe."; }
+      else if (mode === "login") msg.textContent = "Identifiant ou mot de passe incorrect.";
+      else msg.textContent = "Création impossible pour le moment. Vérifiez le numéro ou l’e-mail et réessayez.";
       startCooldown(btn, 3, label); return;
     }
     btn.disabled = false;
     if (mode === "signup" && !r.data.session) { msg.textContent = "Compte créé, mais la confirmation par e-mail est encore active dans Supabase : voir le README (Confirm email à désactiver)."; return; }
-    msg.textContent = ""; $("pin").value = ""; $("pin2").value = "";
+    msg.textContent = ""; $("pwd").value = ""; $("pwd2").value = "";
   };
   $("logout").onclick = function () { db.auth.signOut(); };
 
