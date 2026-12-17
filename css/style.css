@@ -123,6 +123,9 @@ form .full{grid-column:1/-1}
 .two{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;align-items:start}
 .auth{max-width:460px;margin:30px auto}
 .auth .ico{width:60px;height:60px;font-size:2rem;margin-bottom:12px;background:var(--sun)}
+.tabs{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:14px;margin-bottom:16px}
+.tabs button{flex:1;min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-family:inherit;font-weight:700;font-size:.98rem;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(22,34,27,.15)}
 .me{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--soft);border-radius:14px;padding:12px 16px;margin:6px 0 10px}
 .me .note{margin:0}
 

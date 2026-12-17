@@ -87,7 +87,7 @@ async function initHome() {
 }
 
 // ---------- Espace producteur : connexion + publication ----------
-var emailAddr = "", currentUid = null, cooldownTimer = null;
+var method = "email", identity = "", currentUid = null, cooldownTimer = null;
 function normalizePhone(v) {
   var d = String(v).replace(/\D/g, "");
   if (d.length === 9 && d.charAt(0) === "7") d = "221" + d; // numéro sénégalais sans indicatif
@@ -96,13 +96,13 @@ function normalizePhone(v) {
 function show(id, on) { $(id).classList.toggle("hidden", !on); }
 
 function startCooldown(btn, seconds, label) {
-  clearInterval(cooldownTimer);
+  clearInterval(btn._t);
   var left = seconds; btn.disabled = true;
   function tick() {
-    if (left <= 0) { clearInterval(cooldownTimer); btn.disabled = false; btn.textContent = label; return; }
+    if (left <= 0) { clearInterval(btn._t); btn.disabled = false; btn.textContent = label; return; }
     btn.textContent = label + " (" + left + " s)"; left--;
   }
-  tick(); cooldownTimer = setInterval(tick, 1000);
+  tick(); btn._t = setInterval(tick, 1000);
 }
 
 function setLoggedIn(session) {
@@ -111,7 +111,8 @@ function setLoggedIn(session) {
   currentUid = uid;
   show("authBox", !session); show("app", !!session);
   if (session) {
-    $("who").textContent = session.user.email || "connecté";
+    $("who").textContent = session.user.email || (session.user.phone ? "+" + session.user.phone.replace(/\D/g, "") : "connecté");
+    if (!$("tel").value && session.user.phone) $("tel").value = session.user.phone.replace(/\D/g, "");
     loadMine(uid);
   } else {
     $("mine").innerHTML = "";
@@ -150,36 +151,65 @@ async function loadMine(uid) {
 function initPublish() {
   db.auth.onAuthStateChange(function (_e, session) { setTimeout(function () { setLoggedIn(session); }, 0); });
 
-  $("emailForm").onsubmit = async function (e) {
-    e.preventDefault();
-    var btn = e.target.querySelector("button");
-    if (btn.disabled) return;
-    emailAddr = $("email").value.trim().toLowerCase();
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(emailAddr)) { $("authMsg").textContent = "Adresse e-mail invalide. Exemple : nom@exemple.com."; return; }
+  function setMethod(m) {
+    method = m;
+    $("tabEmail").setAttribute("aria-selected", m === "email");
+    $("tabWa").setAttribute("aria-selected", m === "whatsapp");
+    show("tabs", true); show("emailForm", m === "email"); show("phoneForm", m === "whatsapp"); show("codeForm", false);
+    $("authMsg").textContent = "";
+  }
+  $("tabEmail").onclick = function () { setMethod("email"); };
+  $("tabWa").onclick = function () { setMethod("whatsapp"); };
+
+  async function sendCode(btn, params, label, failText, sentText) {
     btn.disabled = true; $("authMsg").textContent = "Envoi du code…";
-    var r = await db.auth.signInWithOtp({ email: emailAddr, options: { shouldCreateUser: true } });
+    var r = await db.auth.signInWithOtp(params);
     if (r.error) {
       console.error(r.error);
       $("authMsg").textContent = r.error.status === 429
         ? "Trop de demandes pour le moment. Patientez un peu avant de redemander un code."
-        : "Envoi du code impossible. Vérifiez l’adresse e-mail et réessayez dans une minute.";
-      startCooldown(btn, 30, "Recevoir le code par e-mail"); return;
+        : failText;
+      startCooldown(btn, 30, label); return;
     }
-    startCooldown(btn, 60, "Recevoir le code par e-mail");
-    show("emailForm", false); show("codeForm", true);
-    $("authMsg").textContent = "Un code a été envoyé à " + emailAddr + ". Pensez à regarder les courriers indésirables.";
+    startCooldown(btn, 60, label);
+    show("tabs", false); show("emailForm", false); show("phoneForm", false); show("codeForm", true);
+    $("authMsg").textContent = sentText;
+  }
+
+  $("emailForm").onsubmit = function (e) {
+    e.preventDefault();
+    var btn = e.target.querySelector("button");
+    if (btn.disabled) return;
+    identity = $("email").value.trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(identity)) { $("authMsg").textContent = "Adresse e-mail invalide. Exemple : nom@exemple.com."; return; }
+    sendCode(btn, { email: identity, options: { shouldCreateUser: true } }, "Recevoir le code par e-mail",
+      "Envoi du code impossible. Vérifiez l’adresse e-mail et réessayez dans une minute.",
+      "Un code a été envoyé à " + identity + ". Pensez à regarder les courriers indésirables.");
+  };
+  $("phoneForm").onsubmit = function (e) {
+    e.preventDefault();
+    var btn = e.target.querySelector("button");
+    if (btn.disabled) return;
+    identity = normalizePhone($("phone").value);
+    if (!identity) { $("authMsg").textContent = "Numéro invalide. Exemple : 77 123 45 67 ou 221771234567."; return; }
+    sendCode(btn, { phone: identity, options: { channel: "whatsapp" } }, "Recevoir le code sur WhatsApp",
+      "Envoi impossible pour le moment. Le numéro doit avoir WhatsApp ; sinon, essayez par e-mail.",
+      "Un code a été envoyé sur WhatsApp au " + identity + ".");
   };
   $("codeForm").onsubmit = async function (e) {
     e.preventDefault();
     var btn = e.target.querySelector("button[type=submit]");
     if (btn.disabled) return;
     btn.disabled = true; $("authMsg").textContent = "Vérification…";
-    var r = await db.auth.verifyOtp({ email: emailAddr, token: $("code").value.trim(), type: "email" });
+    var params = method === "email"
+      ? { email: identity, token: $("code").value.trim(), type: "email" }
+      : { phone: identity, token: $("code").value.trim(), type: "sms" };
+    var r = await db.auth.verifyOtp(params);
     btn.disabled = false;
     if (r.error) { console.error(r.error); $("authMsg").textContent = "Code incorrect ou expiré. Vérifiez-le ou demandez un nouveau code."; return; }
     $("authMsg").textContent = ""; $("code").value = "";
   };
-  $("changeNum").onclick = function () { show("codeForm", false); show("emailForm", true); $("authMsg").textContent = ""; };
+  $("changeNum").onclick = function () { setMethod(method); };
   $("logout").onclick = function () { db.auth.signOut(); };
 
   $("form").onsubmit = async function (e) {

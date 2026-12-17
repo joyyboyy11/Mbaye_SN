@@ -22,16 +22,21 @@
 <main class="wrap">
   <section id="authBox">
     <div class="panel auth">
-      <div class="ico" aria-hidden="true">✉️</div>
+      <div class="ico" aria-hidden="true">🔐</div>
       <h2>Connexion producteur</h2>
-      <p class="sub">Entrez votre adresse e-mail, nous vous envoyons un code. Pas de mot de passe.</p>
+      <p class="sub">Choisissez comment recevoir votre code. Pas de mot de passe.</p>
+      <div class="tabs" id="tabs" role="tablist" aria-label="Mode de connexion"><button type="button" role="tab" id="tabEmail" aria-selected="true">✉️ E-mail</button><button type="button" role="tab" id="tabWa" aria-selected="false">💬 WhatsApp</button></div>
       <form id="emailForm">
         <label class="full">Votre adresse e-mail<input id="email" type="email" inputmode="email" autocomplete="email" required placeholder="nom@exemple.com"></label>
         <div class="full"><button class="btn" style="width:100%" type="submit">Recevoir le code par e-mail</button></div>
       </form>
+      <form id="phoneForm" class="hidden">
+        <label class="full">Votre numéro WhatsApp<input id="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="77 123 45 67"></label>
+        <div class="full"><button class="btn" style="width:100%" type="submit">Recevoir le code sur WhatsApp</button></div>
+      </form>
       <form id="codeForm" class="hidden">
-        <label class="full">Code reçu par e-mail<input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" pattern="[0-9]{6,8}" required placeholder="123456"></label>
-        <div class="full row"><button class="btn" style="flex:1" type="submit">Valider</button><button class="btn alt" type="button" id="changeNum">Changer d’adresse</button></div>
+        <label class="full">Code reçu<input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" pattern="[0-9]{6,8}" required placeholder="123456"></label>
+        <div class="full row"><button class="btn" style="flex:1" type="submit">Valider</button><button class="btn alt" type="button" id="changeNum">Retour</button></div>
       </form>
       <p class="note" id="authMsg" role="status"></p>
     </div>

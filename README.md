@@ -13,16 +13,24 @@ Dans Supabase > SQL Editor, exécute **`sql/schema_v3.sql`** (après `schema_v2.
 - limite : 50 annonces / utilisateur, 1 signalement de prix / jour / produit / marché, 20 signalements / jour ;
 - crée la vue `prix_du_jour` (médiane des signalements des 48 dernières heures).
 
-## Connexion par e-mail (code)
-Le producteur entre son e-mail et reçoit un code à saisir (pas de mot de passe).
+## Connexion : e-mail ou WhatsApp (code, sans mot de passe)
+L'écran de connexion propose deux onglets. Un même producteur qui utilise les deux aura deux comptes distincts.
+
+### E-mail (gratuit pour tester)
 1. Supabase > Authentication > Sign In / Providers : le fournisseur **Email** est actif par défaut.
-2. Supabase > Authentication > Email Templates : dans **Magic link** ET dans **Confirm sign up**, ajoute `{{ .Token }}`, par ex. `<h2>Votre code Ndaw Mbay</h2><p>{{ .Token }}</p>`. Sans cela, l'e-mail contient un lien au lieu d'un code.
-3. Envoi : l'e-mail intégré de Supabase n'écrit qu'aux membres de ton organisation (toi) et est limité à 2 e-mails/heure : suffisant pour tester seul. Pour de vrais utilisateurs, configure ton propre SMTP (Authentication > SMTP Settings : Brevo, Resend…).
+2. Authentication > Email Templates : dans **Magic link** ET dans **Confirm sign up**, ajoute `{{ .Token }}`, par ex. `<h2>Votre code Ndaw Mbay</h2><p>{{ .Token }}</p>`. Sans cela, l'e-mail contient un lien au lieu d'un code.
+3. L'e-mail intégré de Supabase n'écrit qu'aux membres de ton organisation (toi) et est limité à 2 e-mails/heure : suffisant pour tester seul. Pour de vrais utilisateurs, configure ton SMTP (Authentication > SMTP Settings : Brevo, Resend…).
 4. Le code fait 6 ou 8 chiffres selon le projet : le champ accepte les deux.
+
+### WhatsApp (Twilio, à brancher plus tard)
+1. Compte Twilio + expéditeur WhatsApp (le Sandbox sert aux tests ; la production demande un expéditeur approuvé).
+2. Supabase > Authentication > Sign In / Providers > Phone : active Phone, choisis Twilio (ou Twilio Verify), colle les identifiants.
+3. Test gratuit sans envoi : « Test Phone Numbers and OTPs », par ex. `221771234567=123456` (à supprimer avant la mise en ligne).
+Tant que Twilio n'est pas configuré, l'onglet WhatsApp affiche un message d'erreur et invite à utiliser l'e-mail.
 
 ## Réglages Supabase à faire dans le dashboard
 - Authentication > Attack Protection : activer le captcha.
-- Authentication > Rate Limits : limiter les e-mails par heure.
+- Authentication > Rate Limits : limiter les envois (e-mails / messages) par heure.
 - Authentication > Sign In / Providers > Email : durée de validité du code courte (ex. 300 s).
 
 ## Structure
