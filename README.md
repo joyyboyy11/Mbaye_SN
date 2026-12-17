@@ -13,29 +13,29 @@ Dans Supabase > SQL Editor, exécute **`sql/schema_v3.sql`** (après `schema_v2.
 - limite : 50 annonces / utilisateur, 1 signalement de prix / jour / produit / marché, 20 signalements / jour ;
 - crée la vue `prix_du_jour` (médiane des signalements des 48 dernières heures).
 
-## Connexion : e-mail ou WhatsApp (code, sans mot de passe)
-L'écran de connexion propose deux onglets. Un même producteur qui utilise les deux aura deux comptes distincts.
+## Connexion : numéro de téléphone + code secret (sans e-mail, sans SMS)
+Le producteur crée son compte avec son **numéro** et un **code secret à 6 chiffres**, puis se reconnecte de la même façon. Rien n'est envoyé : pas de lien, pas de SMS, pas de WhatsApp. En coulisses, le numéro devient un identifiant technique (`221771234567@<domaine>`) et le code sert de mot de passe.
 
-### E-mail (gratuit pour tester)
-1. Supabase > Authentication > Sign In / Providers : le fournisseur **Email** est actif par défaut.
-2. Authentication > Email Templates : dans **Magic link** ET dans **Confirm sign up**, ajoute `{{ .Token }}`, par ex. `<h2>Votre code Suuf</h2><p>{{ .Token }}</p>`. Sans cela, l'e-mail contient un lien au lieu d'un code.
-3. L'e-mail intégré de Supabase n'écrit qu'aux membres de ton organisation (toi) et est limité à 2 e-mails/heure : suffisant pour tester seul. Pour de vrais utilisateurs, configure ton SMTP (Authentication > SMTP Settings : Brevo, Resend…).
-4. Le code fait 6 ou 8 chiffres selon le projet : le champ accepte les deux.
+### Réglage obligatoire dans Supabase (une seule fois)
+1. Authentication > Sign In / Providers > **Email** : le fournisseur doit être actif.
+2. Dans le même écran, **désactiver « Confirm email »**. Sans cela, le compte est créé mais jamais activé (le site l'affiche).
+3. Laisser la longueur minimale du mot de passe à 6 (réglage par défaut).
 
-### WhatsApp (Twilio, à brancher plus tard)
-1. Compte Twilio + expéditeur WhatsApp (le Sandbox sert aux tests ; la production demande un expéditeur approuvé).
-2. Supabase > Authentication > Sign In / Providers > Phone : active Phone, choisis Twilio (ou Twilio Verify), colle les identifiants.
-3. Test gratuit sans envoi : « Test Phone Numbers and OTPs », par ex. `221771234567=123456` (à supprimer avant la mise en ligne).
-Tant que Twilio n'est pas configuré, l'onglet WhatsApp affiche un message d'erreur et invite à utiliser l'e-mail.
+### Si Supabase refuse l'identifiant technique
+Si la création de compte échoue avec une erreur « invalid email » dans la console du navigateur, remplacez la ligne `var LOGIN_DOMAIN = …` dans `js/app.js` par un domaine que vous possédez, par ex. `var LOGIN_DOMAIN = "suuf.sn";`. Aucun e-mail n'y sera jamais envoyé.
+
+### Limites à connaître
+- **Code oublié** : pas de récupération automatique. Dans Supabase > Authentication > Users, l'administrateur peut définir un nouveau code (mot de passe) pour l'utilisateur. Ajoutez un numéro WhatsApp de contact dans le texte « Code oublié ? » de `publier.html`.
+- Le numéro n'est pas vérifié par SMS : activez le captcha (ci-dessous) pour limiter les abus.
+- Les anciens comptes créés par e-mail ne peuvent plus se connecter depuis l'écran actuel.
 
 ## Réglages Supabase à faire dans le dashboard
 - Authentication > Attack Protection : activer le captcha.
 - Authentication > Rate Limits : limiter les envois (e-mails / messages) par heure.
-- Authentication > Sign In / Providers > Email : durée de validité du code courte (ex. 300 s).
 
 ## Structure
 - `index.html` : accueil (hero, étapes, annonces filtrables avec icônes, prix du jour)
-- `publier.html` : connexion par e-mail, publication, prix du marché, mes annonces
+- `publier.html` : connexion par téléphone + code, publication, prix du marché, mes annonces
 - `sql/schema_v2.sql`, `sql/schema_v3.sql`
 - `css/style.css`, `js/app.js`, `js/supabase.min.js`
 

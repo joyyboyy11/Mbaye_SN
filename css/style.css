@@ -282,3 +282,10 @@ footer.site .legal{display:flex;justify-content:space-between;gap:12px;flex-wrap
   .js-nav nav.menu .btn{margin:8px 0 0;width:100%}
   .badge-float{left:12px;bottom:24px}
 }
+
+/* Connexion par téléphone + code */
+.pin-tools{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:-4px}
+.pin-tools .link{font-weight:600;font-size:.9rem}
+.hint{color:var(--muted);font-size:.85rem}
+#pin,#pin2{letter-spacing:.35em;font-size:1.15rem}
+#pin::placeholder,#pin2::placeholder{letter-spacing:.2em}

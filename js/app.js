@@ -20,7 +20,7 @@ var SVG = {
 function skeleton(n) { var h = ""; for (var i = 0; i < n; i++) h += '<div class="ad sk" aria-hidden="true"></div>'; return h; }
 // Colore les messages d'état (succès / erreur) selon leur contenu
 function watchNotes() {
-  var ok = /publiée|Merci|envoyé|enregistré/i, err = /impossible|invalide|incorrect|limite|déjà|erreur/i;
+  var ok = /publiée|Merci|envoyé|enregistré/i, err = /impossible|invalide|incorrect|limite|déjà|erreur|identiques|exactement|trop|encore active/i;
   document.querySelectorAll(".note[role=status]").forEach(function (el) {
     new MutationObserver(function () {
       var t = el.textContent; el.setAttribute("data-k", err.test(t) ? "err" : ok.test(t) ? "ok" : "");
@@ -96,7 +96,20 @@ async function initHome() {
 }
 
 // ---------- Espace producteur : connexion + publication ----------
-var method = "email", identity = "", currentUid = null, cooldownTimer = null;
+var mode = "login", currentUid = null;
+// Les comptes sont créés à partir du numéro : « 221771234567@<domaine> » + code secret.
+// Aucun e-mail n'est envoyé. Remplacez le domaine par le vôtre si Supabase le refuse (voir README).
+var LOGIN_DOMAIN = SUPABASE_URL.replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+function phoneToEmail(d) { return d + "@" + LOGIN_DOMAIN; }
+function fmtPhone(d) { return d.length === 12 && d.indexOf("221") === 0 ? "+221 " + d.slice(3, 5) + " " + d.slice(5, 8) + " " + d.slice(8, 10) + " " + d.slice(10) : "+" + d; }
+function accountInfo(u) {
+  var em = u.email || "", m = u.user_metadata || {};
+  if (m.phone || em.slice(-(LOGIN_DOMAIN.length + 1)) === "@" + LOGIN_DOMAIN) {
+    var d = String(m.phone || em.split("@")[0]).replace(/\D/g, "");
+    return { label: fmtPhone(d), phone: d };
+  }
+  return { label: em || (u.phone ? "+" + u.phone.replace(/\D/g, "") : "connecté"), phone: String(u.phone || "").replace(/\D/g, "") };
+}
 function normalizePhone(v) {
   var d = String(v).replace(/\D/g, "");
   if (d.length === 9 && d.charAt(0) === "7") d = "221" + d; // numéro sénégalais sans indicatif
@@ -120,8 +133,9 @@ function setLoggedIn(session) {
   currentUid = uid;
   show("authBox", !session); show("app", !!session);
   if (session) {
-    $("who").textContent = session.user.email || (session.user.phone ? "+" + session.user.phone.replace(/\D/g, "") : "connecté");
-    if (!$("tel").value && session.user.phone) $("tel").value = session.user.phone.replace(/\D/g, "");
+    var info = accountInfo(session.user);
+    $("who").textContent = info.label;
+    if (!$("tel").value && info.phone) $("tel").value = info.phone;
     loadMine(uid);
   } else {
     $("mine").innerHTML = "";
@@ -160,65 +174,49 @@ async function loadMine(uid) {
 function initPublish() {
   db.auth.onAuthStateChange(function (_e, session) { setTimeout(function () { setLoggedIn(session); }, 0); });
 
-  function setMethod(m) {
-    method = m;
-    $("tabEmail").setAttribute("aria-selected", m === "email");
-    $("tabWa").setAttribute("aria-selected", m === "whatsapp");
-    show("tabs", true); show("emailForm", m === "email"); show("phoneForm", m === "whatsapp"); show("codeForm", false);
+  function setMode(m) {
+    mode = m;
+    $("tabLogin").setAttribute("aria-selected", String(m === "login"));
+    $("tabSignup").setAttribute("aria-selected", String(m === "signup"));
+    show("pin2Wrap", m === "signup"); show("forgot", m === "login");
+    $("pin").setAttribute("autocomplete", m === "login" ? "current-password" : "new-password");
+    $("authBtn").textContent = m === "login" ? "Se connecter" : "Créer mon compte";
     $("authMsg").textContent = "";
   }
-  $("tabEmail").onclick = function () { setMethod("email"); };
-  $("tabWa").onclick = function () { setMethod("whatsapp"); };
+  $("tabLogin").onclick = function () { setMode("login"); };
+  $("tabSignup").onclick = function () { setMode("signup"); };
+  ["pin", "pin2"].forEach(function (id) { $(id).oninput = function () { this.value = this.value.replace(/\D/g, "").slice(0, 6); }; });
+  $("togglePin").onclick = function () {
+    var hide = $("pin").type === "password";
+    $("pin").type = hide ? "text" : "password"; $("pin2").type = hide ? "text" : "password";
+    this.textContent = hide ? "Masquer le code" : "Afficher le code";
+  };
 
-  async function sendCode(btn, params, label, failText, sentText) {
-    btn.disabled = true; $("authMsg").textContent = "Envoi du code…";
-    var r = await db.auth.signInWithOtp(params);
+  $("authForm").onsubmit = async function (e) {
+    e.preventDefault();
+    var btn = $("authBtn"); if (btn.disabled) return;
+    var digits = normalizePhone($("phone").value).replace(/\D/g, ""), pin = $("pin").value, msg = $("authMsg");
+    if (!digits) { msg.textContent = "Numéro invalide. Exemple : 77 123 45 67."; return; }
+    if (!/^[0-9]{6}$/.test(pin)) { msg.textContent = "Le code secret doit contenir exactement 6 chiffres."; return; }
+    if (mode === "signup" && pin !== $("pin2").value) { msg.textContent = "Les deux codes ne sont pas identiques."; return; }
+    var label = btn.textContent; btn.disabled = true;
+    msg.textContent = mode === "login" ? "Connexion…" : "Création du compte…";
+    var r = mode === "login"
+      ? await db.auth.signInWithPassword({ email: phoneToEmail(digits), password: pin })
+      : await db.auth.signUp({ email: phoneToEmail(digits), password: pin, options: { data: { phone: digits } } });
     if (r.error) {
       console.error(r.error);
-      $("authMsg").textContent = r.error.status === 429
-        ? "Trop de demandes pour le moment. Patientez un peu avant de redemander un code."
-        : failText;
-      startCooldown(btn, 30, label); return;
+      var t = String(r.error.message || "");
+      if (r.error.status === 429) msg.textContent = "Trop de tentatives. Patientez quelques minutes avant de réessayer.";
+      else if (mode === "signup" && /already|registered|exists/i.test(t)) { setMode("login"); msg.textContent = "Ce numéro a déjà un compte : connectez-vous avec votre code."; }
+      else if (mode === "login") msg.textContent = "Numéro ou code incorrect.";
+      else msg.textContent = "Création impossible pour le moment. Vérifiez le numéro et réessayez.";
+      startCooldown(btn, 3, label); return;
     }
-    startCooldown(btn, 60, label);
-    show("tabs", false); show("emailForm", false); show("phoneForm", false); show("codeForm", true);
-    $("authMsg").textContent = sentText;
-  }
-
-  $("emailForm").onsubmit = function (e) {
-    e.preventDefault();
-    var btn = e.target.querySelector("button");
-    if (btn.disabled) return;
-    identity = $("email").value.trim().toLowerCase();
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(identity)) { $("authMsg").textContent = "Adresse e-mail invalide. Exemple : nom@exemple.com."; return; }
-    sendCode(btn, { email: identity, options: { shouldCreateUser: true } }, "Recevoir le code par e-mail",
-      "Envoi du code impossible. Vérifiez l’adresse e-mail et réessayez dans une minute.",
-      "Un code a été envoyé à " + identity + ". Pensez à regarder les courriers indésirables.");
-  };
-  $("phoneForm").onsubmit = function (e) {
-    e.preventDefault();
-    var btn = e.target.querySelector("button");
-    if (btn.disabled) return;
-    identity = normalizePhone($("phone").value);
-    if (!identity) { $("authMsg").textContent = "Numéro invalide. Exemple : 77 123 45 67 ou 221771234567."; return; }
-    sendCode(btn, { phone: identity, options: { channel: "whatsapp" } }, "Recevoir le code sur WhatsApp",
-      "Envoi impossible pour le moment. Le numéro doit avoir WhatsApp ; sinon, essayez par e-mail.",
-      "Un code a été envoyé sur WhatsApp au " + identity + ".");
-  };
-  $("codeForm").onsubmit = async function (e) {
-    e.preventDefault();
-    var btn = e.target.querySelector("button[type=submit]");
-    if (btn.disabled) return;
-    btn.disabled = true; $("authMsg").textContent = "Vérification…";
-    var params = method === "email"
-      ? { email: identity, token: $("code").value.trim(), type: "email" }
-      : { phone: identity, token: $("code").value.trim(), type: "sms" };
-    var r = await db.auth.verifyOtp(params);
     btn.disabled = false;
-    if (r.error) { console.error(r.error); $("authMsg").textContent = "Code incorrect ou expiré. Vérifiez-le ou demandez un nouveau code."; return; }
-    $("authMsg").textContent = ""; $("code").value = "";
+    if (mode === "signup" && !r.data.session) { msg.textContent = "Compte créé, mais la confirmation par e-mail est encore active dans Supabase : voir le README (Confirm email à désactiver)."; return; }
+    msg.textContent = ""; $("pin").value = ""; $("pin2").value = "";
   };
-  $("changeNum").onclick = function () { setMethod(method); };
   $("logout").onclick = function () { db.auth.signOut(); };
 
   $("form").onsubmit = async function (e) {
