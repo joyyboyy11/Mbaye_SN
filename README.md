@@ -52,3 +52,30 @@ Si la création de compte par numéro échoue avec une erreur « invalid email �
 ## Design v4.1
 - Nouveau logo (pousse et sillons), favicon intégré, balises de partage.
 - Menu mobile, bandeau des cultures, pastille « Appel direct », puces de filtre par produit, badge « Aujourd’hui », FAQ, animations d’apparition.
+
+## Langues : français, wolof, arabe, anglais
+- Un sélecteur de langue est dans l'en-tête des deux pages. Le choix est mémorisé sur l'appareil. À la première visite, la langue du téléphone est utilisée si elle est disponible, sinon le français.
+- On peut aussi partager un lien dans une langue précise : `index.html?lang=wo`, `?lang=ar`, `?lang=en`, `?lang=fr`.
+- L'arabe passe automatiquement en écriture de droite à gauche, avec des polices arabes (chargées uniquement en arabe).
+- **Tous les textes sont dans `js/i18n.js`**, un dictionnaire par langue. Pour corriger une phrase, modifiez-la à cet endroit ; un texte manquant retombe sur le français.
+- Les noms de produits, de zones et de marchés saisis par les producteurs ne sont pas traduits (ils s'affichent tels quels).
+- Les messages envoyés par la base de données (règles anti-abus) restent en français.
+
+### À faire relire (important)
+Le **wolof** a été rédigé avec des phrases volontairement simples, mais sans relecture par un locuteur natif : faites-le relire (orthographe, tournures, mots pour « annonce », « mot de passe », « prix du jour »…) avant le lancement public. L'arabe (standard) et l'anglais sont plus sûrs, une relecture rapide reste conseillée.
+
+## Pages légales (`legal.html`)
+Mentions légales, politique de confidentialité et conditions d'utilisation, en français, anglais et arabe (le wolof affiche le français avec une note). Elles sont liées dans le pied de page et au moment de la création de compte.
+- **À compléter avant la mise en ligne : `js/site.js`** (nom de l'éditeur, e-mail de contact, hébergeur, date). Tant que ce n'est pas fait, des crochets `[… à compléter]` restent visibles sur la page.
+- **Ce texte est un modèle de départ, pas un avis juridique.** Faites-le relire par un juriste : il décrit ce que fait réellement le site (données collectées, numéro public pendant 30 jours, Supabase, Google Fonts, stockage local) et cite la loi sénégalaise n° 2008-12 du 25 janvier 2008 et la CDP. Vérifiez aussi si une déclaration auprès de la CDP est nécessaire pour votre activité. Si vous changez le fonctionnement du site, mettez ces textes à jour (dans `js/i18n.js`, clés `legal.*`).
+
+## WhatsApp prérempli et partage
+- Le bouton WhatsApp d'une annonce ouvre la conversation avec un message déjà écrit (produit et zone), dans la langue de l'acheteur.
+- Le bouton de partage (en haut à droite de chaque carte) ouvre le partage du téléphone ; sur ordinateur, il ouvre WhatsApp. Le lien partagé garde la langue : `index.html?lang=wo#annonces`.
+
+## Application installable et mode hors connexion
+- Fichiers : `manifest.webmanifest`, `sw.js`, dossier `icons/`.
+- **L'installation et le mode hors connexion ne fonctionnent que si le site est servi en HTTPS** (Netlify, Cloudflare Pages, etc.), pas en ouvrant le fichier directement.
+- Sur Android/Chrome, un bouton « Installer l'application » apparaît dans le pied de page. Sur iPhone, une astuce s'affiche (Partager > Sur l'écran d'accueil).
+- Sans connexion, les pages s'ouvrent, et les dernières annonces et prix vus sur l'appareil s'affichent avec un bandeau d'avertissement.
+- **À chaque mise en ligne d'une nouvelle version, changez `var CACHE = "suuf-v1"` dans `sw.js` (v2, v3…)** pour que les téléphones récupèrent les nouveaux fichiers.

@@ -41,7 +41,7 @@ header.top .in{display:flex;justify-content:space-between;align-items:center;gap
 nav.menu{display:flex;align-items:center;gap:4px}
 nav.menu a.lnk{padding:9px 14px;border-radius:10px;text-decoration:none;font-weight:600;font-size:.94rem;color:var(--muted);transition:color .15s,background .15s}
 nav.menu a.lnk:hover{color:var(--ink);background:var(--soft)}
-nav.menu .btn{margin-left:8px}
+nav.menu .btn{margin-inline-start:8px}
 
 /* ---------- Buttons ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;background:var(--green);color:var(--green-ink);border:1.5px solid var(--green);border-radius:11px;padding:11px 22px;font:700 .98rem/1 var(--sans);text-decoration:none;cursor:pointer;transition:transform .12s,box-shadow .15s,background .15s,border-color .15s}
@@ -139,7 +139,7 @@ input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 4px color-mi
 /* Prices table */
 .scroll{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);box-shadow:var(--shadow-sm)}
 table{width:100%;border-collapse:collapse}
-th,td{padding:16px 22px;text-align:left;border-bottom:1px solid var(--line)}
+th,td{padding:16px 22px;text-align:start;border-bottom:1px solid var(--line)}
 tbody tr{transition:background .12s}
 tbody tr:hover{background:color-mix(in srgb,var(--soft) 55%,transparent)}
 tr:last-child td{border-bottom:0}
@@ -287,3 +287,71 @@ footer.site .legal{display:flex;justify-content:space-between;gap:12px;flex-wrap
 .pin-tools{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:-4px}
 .pin-tools .link{font-weight:600;font-size:.9rem}
 .hint{color:var(--muted);font-size:.85rem}
+
+/* ==========================================================
+   Langues : sélecteur, bouton retour, arabe (droite à gauche)
+   ========================================================== */
+.tools{display:flex;align-items:center;gap:10px}
+select.lang{min-height:42px;padding:8px 34px 8px 14px;border-radius:11px;font:600 .9rem var(--sans);border:1px solid var(--line-2);background-color:var(--surface);background-position:right 10px center;background-size:16px;cursor:pointer}
+.btn.back .i{width:1.15em;height:1.15em}
+html[dir="rtl"] .btn.back .i{transform:scaleX(-1)}
+
+/* Sens de lecture : droite à gauche */
+html[dir="rtl"] select{background-position:left 12px center;padding-right:14px;padding-left:42px}
+html[dir="rtl"] select.lang{background-position:left 10px center;padding-right:14px;padding-left:34px}
+html[dir="rtl"] .steps li::after{right:auto;left:24px}
+html[dir="rtl"] .badge-float{left:auto;right:-22px;padding:10px 10px 10px 16px}
+html[dir="rtl"] #identifier,html[dir="rtl"] #tel,html[dir="rtl"] input[type="number"],html[dir="rtl"] input[type="password"]{direction:ltr;text-align:right}
+html[dir="rtl"] #identifier::placeholder,html[dir="rtl"] #tel::placeholder{direction:rtl}
+
+/* Écriture arabe : polices dédiées, pas d'espacement ni d'italique */
+html[lang="ar"]{--display:"Noto Kufi Arabic","Noto Sans Arabic",Tahoma,system-ui,sans-serif;--sans:"Noto Sans Arabic",Tahoma,system-ui,sans-serif}
+html[lang="ar"] body{line-height:1.8}
+html[lang="ar"] h1,html[lang="ar"] h2,html[lang="ar"] h3,html[lang="ar"] .logo{letter-spacing:0}
+html[lang="ar"] .hero h1{line-height:1.3;font-weight:700}
+html[lang="ar"] h2{line-height:1.35}
+html[lang="ar"] .hero h1 em{font-style:normal}
+html[lang="ar"] .kicker,html[lang="ar"] th,html[lang="ar"] footer.site h4,html[lang="ar"] .strip .lbl{letter-spacing:0;text-transform:none}
+html[lang="ar"] .logo{font-family:"Fraunces",Georgia,serif}
+html[lang="ar"] .price,html[lang="ar"] .stat b{font-family:var(--sans);font-weight:700}
+
+@media (max-width:900px){
+  html[dir="rtl"] .badge-float{left:auto;right:12px}
+}
+@media (max-width:560px){
+  .tools{gap:8px}
+  select.lang{padding-right:28px;font-size:.85rem}
+  html[dir="rtl"] select.lang{padding-right:12px;padding-left:28px}
+  .btn.back .back-t{display:none}
+  .btn.back{padding:8px 12px;min-width:42px}
+}
+
+/* ==========================================================
+   Pages légales, partage, installation, hors connexion
+   ========================================================== */
+.legal-page{max-width:820px;padding-bottom:40px}
+.legal-page .page-head{padding-bottom:8px}
+.notebox{margin:14px 0 0;padding:12px 16px;border-radius:12px;background:var(--gold-soft);color:var(--ink);font-size:.92rem;border:1px solid color-mix(in srgb,var(--gold) 45%,transparent)}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 6px}
+.toc a{padding:9px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);text-decoration:none;font-weight:600;font-size:.92rem;transition:border-color .15s,background .15s}
+.toc a:hover{border-color:var(--green);background:var(--soft)}
+.doc{padding:34px 0 6px;border-bottom:1px solid var(--line)}
+.doc.last{border-bottom:0}
+.doc h2{font-size:clamp(1.5rem,3vw,1.9rem);margin-bottom:14px}
+.doc h3{font-family:var(--sans);font-size:1.02rem;margin:26px 0 8px}
+.doc p{margin:0 0 12px;color:var(--ink);max-width:70ch}
+.doc ul.plain{margin:0 0 12px;padding-inline-start:22px;display:grid;gap:8px;max-width:70ch}
+.doc ul.plain li::marker{color:var(--gold)}
+.doc .hint{color:var(--muted)}
+#authForm .hint a,.hint a{color:var(--green);text-decoration:underline}
+label .hint{font-weight:500}
+
+.ad-top .share{margin-inline-start:auto;flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--muted);cursor:pointer;transition:color .15s,border-color .15s,background .15s}
+.ad-top .share:hover{color:var(--green);border-color:var(--green);background:var(--soft)}
+.ad-top .share svg{width:18px;height:18px}
+
+.offline{margin:0 0 14px;padding:11px 16px;border-radius:12px;background:var(--gold-soft);border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);color:var(--ink);font-size:.92rem}
+footer.site .hint{color:rgba(255,255,255,.65);font-size:.85rem;margin:12px 0 0;max-width:34ch}
+footer.site .flinks{display:flex;flex-wrap:wrap;gap:6px 18px}
+footer.site .flinks a{color:rgba(255,255,255,.7)}
+@media (max-width:640px){footer.site .legal{flex-direction:column}}
