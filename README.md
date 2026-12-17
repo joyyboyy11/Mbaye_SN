@@ -48,3 +48,7 @@ Tant que Twilio n'est pas configuré, l'onglet WhatsApp affiche un message d'err
 - Nouveau système de design : polices Fraunces (titres) + Plus Jakarta Sans (texte), palette vert forêt / or, mode sombre automatique.
 - Hero plein écran, étapes illustrées, cartes d'annonces avec bloc prix, icônes SVG, tableau des prix, pied de page complet.
 - Logique (Supabase, connexion, publication) inchangée.
+
+## Design v4.1
+- Nouveau logo (pousse et sillons), favicon intégré, balises de partage.
+- Menu mobile, bandeau des cultures, pastille « Appel direct », puces de filtre par produit, badge « Aujourd’hui », FAQ, animations d’apparition.

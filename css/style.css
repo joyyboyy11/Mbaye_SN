@@ -226,3 +226,59 @@ footer.site .legal{display:flex;justify-content:space-between;gap:12px;flex-wrap
   footer.site .cols{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important;scroll-behavior:auto !important}}
+
+/* ==========================================================
+   v4.1 – finitions
+   ========================================================== */
+.price,.stat b,td strong{font-variant-numeric:tabular-nums lining-nums}
+.burger{display:none;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink);border-radius:11px;cursor:pointer}
+.burger svg{width:22px;height:22px}
+
+/* Hero : pastille flottante + bandeau des cultures */
+.art .frame{position:relative}
+.badge-float{position:absolute;left:-22px;bottom:30px;display:flex;align-items:center;gap:12px;background:var(--surface);color:var(--ink);border-radius:14px;padding:10px 16px 10px 10px;box-shadow:var(--shadow-lg);border:1px solid var(--line)}
+.badge-float .bf-ico{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:var(--green);color:var(--green-ink)}
+.badge-float .bf-ico svg{width:19px;height:19px}
+.badge-float b{display:block;font-size:.92rem;line-height:1.2}
+.badge-float small{display:block;font-size:.78rem;color:var(--muted);line-height:1.2}
+.strip{border-top:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.16)}
+.strip .wrap{display:flex;align-items:center;gap:24px;padding-top:18px;padding-bottom:18px;overflow-x:auto;scrollbar-width:none}
+.strip .wrap::-webkit-scrollbar{display:none}
+.strip .lbl{flex:none;font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.strip ul{display:flex;gap:10px;list-style:none;margin:0;padding:0}
+.strip li{flex:none;display:inline-flex;align-items:center;gap:8px;padding:7px 15px 7px 11px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.9);font-weight:600;font-size:.9rem}
+
+/* Puces de filtre produit */
+.chipbar{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 16px;scrollbar-width:none}
+.chipbar::-webkit-scrollbar{display:none}
+.chipbar:empty{display:none}
+.chip{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:600 .92rem var(--sans);cursor:pointer;transition:background .15s,border-color .15s,color .15s,transform .12s}
+.chip:hover{border-color:var(--line-2);transform:translateY(-1px)}
+.chip .n{font-size:.76rem;font-weight:700;opacity:.65}
+.chip[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:var(--green-ink)}
+.chip[aria-pressed="true"] .n{opacity:.8}
+.chips li.new{background:var(--gold-soft);border-color:color-mix(in srgb,var(--gold) 55%,transparent);color:color-mix(in srgb,var(--gold) 40%,var(--ink))}
+
+/* FAQ */
+.faq{display:grid;gap:12px;max-width:820px}
+.faq details{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);transition:border-color .15s,box-shadow .15s}
+.faq details[open]{border-color:var(--line-2);box-shadow:var(--shadow)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:19px 22px;font-weight:700;border-radius:var(--r)}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--soft);color:var(--green);font-size:1.3rem;font-weight:600;line-height:1;transition:transform .2s,background .2s}
+.faq details[open] summary::after{content:"–";background:var(--gold-soft)}
+.faq p{margin:0;padding:0 22px 22px;color:var(--muted);max-width:68ch}
+
+/* Apparition au défilement */
+.rv{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+.rv.in{opacity:1;transform:none}
+.steps li.rv{transition:opacity .6s ease,transform .6s ease,border-color .2s,box-shadow .2s}
+
+@media (max-width:900px){
+  .js-nav .burger{display:inline-flex}
+  .js-nav nav.menu{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:4px;padding:12px 18px 20px;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+  .js-nav nav.menu.open{display:flex}
+  .js-nav nav.menu a.lnk{display:block;padding:13px 14px;font-size:1rem}
+  .js-nav nav.menu .btn{margin:8px 0 0;width:100%}
+  .badge-float{left:12px;bottom:24px}
+}

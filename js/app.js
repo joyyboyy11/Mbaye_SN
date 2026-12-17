@@ -49,6 +49,7 @@ function fillSelect(id, key) {
   el.value = cur;
 }
 function renderAds() {
+  syncChips();
   var p = $("fProduit").value, z = $("fZone").value;
   var rows = ADS.filter(function (a) { return (!p || norm(a.produit) === p) && (!z || norm(a.zone) === z); });
   var box = $("list"), c = $("count");
@@ -58,7 +59,7 @@ function renderAds() {
     var t = String(a.tel).replace(/\D/g, "");
     return '<article class="ad"><div class="ad-top"><span class="ico" aria-hidden="true">' + iconFor(a.produit) + '</span><div><h3>' + esc(a.produit) + '</h3><span class="zone">' + SVG.pin + esc(a.zone) + '</span></div></div>' +
       '<div class="pricebox"><span class="price">' + fr(a.prix) + ' <small>FCFA / kg</small></span></div>' +
-      '<ul class="chips"><li>' + SVG.box + fr(a.qte) + ' kg disponibles</li><li>' + SVG.clock + ageLabel(a.date) + '</li></ul>' +
+      '<ul class="chips"><li>' + SVG.box + fr(a.qte) + ' kg disponibles</li><li' + (ageLabel(a.date) === "Aujourd’hui" ? ' class="new"' : '') + '>' + SVG.clock + ageLabel(a.date) + '</li></ul>' +
       '<div class="acts"><a class="btn" href="tel:+' + t + '">' + SVG.phone + 'Appeler</a><a class="btn alt wa" href="https://wa.me/' + t + '" rel="noopener">' + SVG.chat + 'WhatsApp</a></div></article>';
   }).join("");
 }
@@ -89,7 +90,7 @@ async function initHome() {
   if (data === null) { $("list").innerHTML = '<div class="empty">Impossible de charger les annonces. Vérifiez votre connexion et rechargez la page.</div>'; return; }
   ADS = data;
   if ($("stat")) $("stat").textContent = ADS.length;
-  fillSelect("fProduit", "produit"); fillSelect("fZone", "zone");
+  fillSelect("fProduit", "produit"); fillSelect("fZone", "zone"); buildChips();
   $("fProduit").onchange = renderAds; $("fZone").onchange = renderAds;
   renderAds();
 }
@@ -247,6 +248,52 @@ function initPublish() {
   };
 }
 
+// ---------- Puces de filtre par produit ----------
+var CHIP_KEYS = [];
+function buildChips() {
+  var box = $("chipbar"); if (!box || !ADS.length) return;
+  var seen = {}, list = [];
+  ADS.forEach(function (a) {
+    var k = norm(a.produit);
+    if (!seen[k]) { seen[k] = { k: k, label: a.produit, n: 0 }; list.push(seen[k]); }
+    seen[k].n++;
+  });
+  list.sort(function (a, b) { return b.n - a.n; });
+  list = list.slice(0, 8);
+  CHIP_KEYS = [""].concat(list.map(function (x) { return x.k; }));
+  box.innerHTML = '<button type="button" class="chip" data-i="0" aria-pressed="true">Tous <span class="n">' + ADS.length + '</span></button>' +
+    list.map(function (x, i) {
+      return '<button type="button" class="chip" data-i="' + (i + 1) + '" aria-pressed="false"><span aria-hidden="true">' + iconFor(x.label) + '</span>' + esc(x.label) + ' <span class="n">' + x.n + '</span></button>';
+    }).join("");
+  box.querySelectorAll(".chip").forEach(function (b) {
+    b.onclick = function () { $("fProduit").value = CHIP_KEYS[Number(b.getAttribute("data-i"))]; renderAds(); };
+  });
+}
+function syncChips() {
+  var sel = $("fProduit"); if (!sel) return;
+  document.querySelectorAll("#chipbar .chip").forEach(function (b) {
+    b.setAttribute("aria-pressed", String(CHIP_KEYS[Number(b.getAttribute("data-i"))] === sel.value));
+  });
+}
+
+// ---------- Menu mobile + apparition au défilement ----------
+function initNav() {
+  var b = $("burger"), m = $("menu"); if (!b || !m) return;
+  function close() { m.classList.remove("open"); b.setAttribute("aria-expanded", "false"); }
+  b.onclick = function () { var o = m.classList.toggle("open"); b.setAttribute("aria-expanded", String(o)); };
+  m.querySelectorAll("a").forEach(function (a) { a.addEventListener("click", close); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+}
+function initReveal() {
+  if (!("IntersectionObserver" in window)) return;
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+  }, { threshold: .12 });
+  document.querySelectorAll(".steps li, .sec-head, .filters, .scroll, .faq details, .cta").forEach(function (el) { el.classList.add("rv"); io.observe(el); });
+}
+
 watchNotes();
+initNav();
+initReveal();
 if ($("list")) initHome();
 if ($("form")) initPublish();
