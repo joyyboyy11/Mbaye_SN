@@ -9,6 +9,14 @@ function fr(n) { return Number(n).toLocaleString("fr-FR"); }
 function norm(s) { return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim(); }
 var ICONS = [["oignon","🧅"],["tomate","🍅"],["pomme de terre","🥔"],["patate","🍠"],["carotte","🥕"],["piment","🌶️"],["aubergine","🍆"],["mais","🌽"],["maïs","🌽"],["arachide","🥜"],["mangue","🥭"],["banane","🍌"],["citron","🍋"],["pasteque","🍉"],["melon","🍈"],["chou","🥬"],["salade","🥬"],["concombre","🥒"],["ail","🧄"],["mil","🌾"],["sorgho","🌾"],["riz","🌾"],["niebe","🫘"],["haricot","🫘"],["gombo","🌿"],["bissap","🌺"],["manioc","🥔"]];
 function iconFor(p) { var n = norm(p); for (var i = 0; i < ICONS.length; i++) if (n.indexOf(norm(ICONS[i][0])) !== -1) return ICONS[i][1]; return "🌱"; }
+var SVG = {
+  pin: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.200-7-11.500A7 7 0 0 1 19 9.500C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg>',
+  phone: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>',
+  chat: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.800 7L4 20l1.100-4A8 8 0 1 1 20 12z"/></svg>',
+  box: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>',
+  clock: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  trash: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>'
+};
 function skeleton(n) { var h = ""; for (var i = 0; i < n; i++) h += '<div class="ad sk" aria-hidden="true"></div>'; return h; }
 // Colore les messages d'état (succès / erreur) selon leur contenu
 function watchNotes() {
@@ -48,10 +56,10 @@ function renderAds() {
   if (!rows.length) { box.innerHTML = '<div class="empty">Aucune annonce pour ce filtre.<br>Changez de produit ou de zone, ou publiez la vôtre.</div>'; return; }
   box.innerHTML = rows.map(function (a) {
     var t = String(a.tel).replace(/\D/g, "");
-    return '<article class="ad"><div class="ad-top"><span class="ico" aria-hidden="true">' + iconFor(a.produit) + '</span><div><h3>' + esc(a.produit) + '</h3><span class="zone">📍 ' + esc(a.zone) + '</span></div></div>' +
-      '<div class="price">' + fr(a.prix) + ' <small>FCFA / kg</small></div>' +
-      '<ul class="chips"><li>' + fr(a.qte) + ' kg disponibles</li><li>' + ageLabel(a.date) + '</li></ul>' +
-      '<div class="acts"><a class="btn" href="tel:+' + t + '">📞 Appeler</a><a class="btn alt" href="https://wa.me/' + t + '" rel="noopener">WhatsApp</a></div></article>';
+    return '<article class="ad"><div class="ad-top"><span class="ico" aria-hidden="true">' + iconFor(a.produit) + '</span><div><h3>' + esc(a.produit) + '</h3><span class="zone">' + SVG.pin + esc(a.zone) + '</span></div></div>' +
+      '<div class="pricebox"><span class="price">' + fr(a.prix) + ' <small>FCFA / kg</small></span></div>' +
+      '<ul class="chips"><li>' + SVG.box + fr(a.qte) + ' kg disponibles</li><li>' + SVG.clock + ageLabel(a.date) + '</li></ul>' +
+      '<div class="acts"><a class="btn" href="tel:+' + t + '">' + SVG.phone + 'Appeler</a><a class="btn alt wa" href="https://wa.me/' + t + '" rel="noopener">' + SVG.chat + 'WhatsApp</a></div></article>';
   }).join("");
 }
 
@@ -69,7 +77,7 @@ async function loadPrices() {
   if (!res.data.length) { body.innerHTML = '<tr><td colspan="4">Aucun prix signalé ces 48 dernières heures.</td></tr>'; return; }
   body.innerHTML = res.data.map(function (r) {
     var n = r.nb_signalements;
-    return '<tr><td data-label="Produit">' + iconFor(r.produit) + " " + esc(r.produit) + '</td><td data-label="Marché">' + esc(r.marche) + '</td><td data-label="Prix au kg"><strong>' + fr(r.prix_kg) + ' FCFA</strong></td><td data-label="Mis à jour">' +
+    return '<tr><td data-label="Produit"><span class="pi">' + iconFor(r.produit) + '</span>' + esc(r.produit) + '</td><td data-label="Marché">' + esc(r.marche) + '</td><td data-label="Prix au kg"><strong>' + fr(r.prix_kg) + ' FCFA</strong></td><td data-label="Mis à jour">' +
       ageLabel(r.maj) + " · " + n + " signalement" + (n > 1 ? "s" : "") + "</td></tr>";
   }).join("");
 }
@@ -127,9 +135,9 @@ async function loadMine(uid) {
   box.innerHTML = res.data.map(function (a) {
     var exp = a.expire_le ? new Date(a.expire_le) : null;
     var expired = exp && exp.getTime() < Date.now();
-        return '<article class="ad"><div class="ad-top"><span class="ico" aria-hidden="true">' + iconFor(a.produit) + '</span><div><h3>' + esc(a.produit) + '</h3><span class="zone">📍 ' + esc(a.zone) + '</span></div></div>' +
-      '<div class="price">' + fr(a.prix_kg) + ' <small>FCFA / kg</small></div>' +
-      '<ul class="chips"><li>' + fr(a.quantite_kg) + ' kg</li>' + (exp ? (expired ? '<li class="warn">Expirée</li>' : '<li>Expire le ' + exp.toLocaleDateString("fr-FR") + '</li>') : '') + '</ul>' +
+    return '<article class="ad"><div class="ad-top"><span class="ico" aria-hidden="true">' + iconFor(a.produit) + '</span><div><h3>' + esc(a.produit) + '</h3><span class="zone">' + SVG.pin + esc(a.zone) + '</span></div></div>' +
+      '<div class="pricebox"><span class="price">' + fr(a.prix_kg) + ' <small>FCFA / kg</small></span></div>' +
+      '<ul class="chips"><li>' + SVG.box + fr(a.quantite_kg) + ' kg</li>' + (exp ? (expired ? '<li class="warn">Expirée</li>' : '<li>' + SVG.clock + 'Expire le ' + exp.toLocaleDateString("fr-FR") + '</li>') : '') + '</ul>' +
       '<div class="acts"><button class="btn alt sm" data-del="' + Number(a.id) + '">Supprimer</button></div></article>';
   }).join("");
   box.querySelectorAll("[data-del]").forEach(function (b) {

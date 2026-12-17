@@ -1,4 +1,4 @@
-# Ndaw Mbay v3 – site web (HTML / CSS / JS + Supabase)
+# Suuf v4 (design pro) – site web (HTML / CSS / JS + Supabase)
 
 Mise en relation directe entre agriculteurs et acheteurs, région de Thiès.
 
@@ -18,7 +18,7 @@ L'écran de connexion propose deux onglets. Un même producteur qui utilise les 
 
 ### E-mail (gratuit pour tester)
 1. Supabase > Authentication > Sign In / Providers : le fournisseur **Email** est actif par défaut.
-2. Authentication > Email Templates : dans **Magic link** ET dans **Confirm sign up**, ajoute `{{ .Token }}`, par ex. `<h2>Votre code Ndaw Mbay</h2><p>{{ .Token }}</p>`. Sans cela, l'e-mail contient un lien au lieu d'un code.
+2. Authentication > Email Templates : dans **Magic link** ET dans **Confirm sign up**, ajoute `{{ .Token }}`, par ex. `<h2>Votre code Suuf</h2><p>{{ .Token }}</p>`. Sans cela, l'e-mail contient un lien au lieu d'un code.
 3. L'e-mail intégré de Supabase n'écrit qu'aux membres de ton organisation (toi) et est limité à 2 e-mails/heure : suffisant pour tester seul. Pour de vrais utilisateurs, configure ton SMTP (Authentication > SMTP Settings : Brevo, Resend…).
 4. Le code fait 6 ou 8 chiffres selon le projet : le champ accepte les deux.
 
@@ -43,3 +43,8 @@ Tant que Twilio n'est pas configuré, l'onglet WhatsApp affiche un message d'err
 1. Photos des produits, météo (API Open-Meteo)
 2. Statut « vendu » sur les annonces
 3. Héberger sur Netlify, Vercel ou GitHub Pages
+
+## Design v4
+- Nouveau système de design : polices Fraunces (titres) + Plus Jakarta Sans (texte), palette vert forêt / or, mode sombre automatique.
+- Hero plein écran, étapes illustrées, cartes d'annonces avec bloc prix, icônes SVG, tableau des prix, pied de page complet.
+- Logique (Supabase, connexion, publication) inchangée.

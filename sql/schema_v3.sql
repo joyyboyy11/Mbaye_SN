@@ -1,4 +1,4 @@
--- Ndaw Mbay — schema v3 (à exécuter APRÈS schema_v2.sql). Relançable sans erreur.
+-- Suuf — schema v3 (à exécuter APRÈS schema_v2.sql). Relançable sans erreur.
 
 -- 0) RLS obligatoire
 alter table annonces enable row level security;
