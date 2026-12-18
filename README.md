@@ -79,3 +79,27 @@ Mentions légales, politique de confidentialité et conditions d'utilisation, en
 - Sur Android/Chrome, un bouton « Installer l'application » apparaît dans le pied de page. Sur iPhone, une astuce s'affiche (Partager > Sur l'écran d'accueil).
 - Sans connexion, les pages s'ouvrent, et les dernières annonces et prix vus sur l'appareil s'affichent avec un bandeau d'avertissement.
 - **À chaque mise en ligne d'une nouvelle version, changez `var CACHE = "suuf-v1"` dans `sw.js` (v2, v3…)** pour que les téléphones récupèrent les nouveaux fichiers.
+
+## Espace administration (`admin.html`)
+Une page réservée à l'équipe pour surveiller et modérer le site. **Elle n'est liée nulle part sur le site public.** Pour l'ouvrir : **appuyez 5 fois rapidement sur le logo Suuf** en haut de la page d'accueil (ou ouvrez directement `admin.html`). Ce geste ne fait qu'ouvrir la page de connexion : il ne donne aucun droit, c'est le compte administrateur qui est vérifié par la base de données. Un lien « Administration » apparaît aussi dans l'espace producteur, mais seulement pour un administrateur.
+
+### Mise en place (une seule fois)
+1. Dans Supabase > SQL Editor, exécutez **`sql/schema_v4_admin.sql`** (après `schema_v3.sql`). Si vous relancez un jour `schema_v3.sql`, relancez ensuite ce fichier.
+2. Créez votre compte normalement sur le site (page « Espace producteur »).
+3. Toujours dans le SQL Editor, déclarez-vous administrateur avec **l'une** des deux lignes données à la fin de `schema_v4_admin.sql` (selon que votre compte a été créé avec un e-mail ou un numéro). Pour retirer un administrateur : `delete from admins where user_id = '…';`
+4. Ouvrez `admin.html` et connectez-vous.
+
+### Ce que permet l'administration
+- **Vue d'ensemble** : annonces en ligne, nouvelles annonces et comptes sur 7 jours, prix signalés, annonces masquées/expirées, comptes suspendus.
+- **Annonces** : recherche, filtres (actives / masquées / expirées), **masquer** (réversible, l'annonce disparaît du site sans être supprimée), supprimer, export CSV.
+- **Prix** : liste des signalements avec alerte automatique sur les **prix suspects** (3 fois au-dessus ou en dessous de la médiane du produit), suppression (les prix du jour se recalculent).
+- **Comptes** : liste avec numéro lisible, dates, nombre d'annonces ; **suspendre** (masque toutes ses annonces et l'empêche de publier ou de signaler un prix), réactiver, **supprimer le compte et toutes ses données** (demande d'effacement, voir la page légale), export CSV.
+- **Journal** : chaque action d'administration est enregistrée (qui, quoi, quand).
+
+### Sécurité (ce qui est garanti par la base de données)
+- Les droits viennent de la table `admins`, jamais de la page : sans cette ligne, Supabase refuse chaque action, même si quelqu'un contourne la page.
+- Un producteur ne peut plus se démasquer, prolonger son annonce au-delà de 30 jours, ni antidater un signalement de prix (protections ajoutées par ce schéma).
+- Un administrateur ne peut ni se suspendre, ni se supprimer, ni suspendre un autre administrateur.
+- Les contenus saisis par les utilisateurs sont affichés comme du texte (pas de code exécuté) et neutralisés dans les exports CSV.
+- Limite à connaître : un compte suspendu peut toujours se connecter et voir ses propres annonces (marquées « Masquée par l'équipe »), mais ne peut plus rien publier.
+- Utilisez un mot de passe solide pour le compte administrateur, et activez le captcha de Supabase.

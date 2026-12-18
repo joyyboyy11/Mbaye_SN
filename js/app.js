@@ -186,8 +186,10 @@ function setLoggedIn(session) {
     $("who").textContent = info.label;
     if (!$("tel").value && info.phone) $("tel").value = info.phone;
     loadMine(uid);
+    show("adminLink", false);
+    db.rpc("is_admin").then(function (r) { if (!r.error && r.data === true && currentUid === uid) show("adminLink", true); });
   } else {
-    MINE = null; $("mine").innerHTML = "";
+    show("adminLink", false); MINE = null; $("mine").innerHTML = "";
   }
 }
 
@@ -206,7 +208,7 @@ function renderMine() {
     var expired = exp && exp.getTime() < Date.now();
     return '<article class="ad"><div class="ad-top"><span class="ico" aria-hidden="true">' + iconFor(a.produit) + '</span><div><h3>' + esc(a.produit) + '</h3><span class="zone">' + SVG.pin + esc(a.zone) + '</span></div></div>' +
       '<div class="pricebox"><span class="price">' + num(a.prix_kg) + ' <small>' + t("js.unit") + '</small></span></div>' +
-      '<ul class="chips"><li>' + SVG.box + num(a.quantite_kg) + ' kg</li>' + (exp ? (expired ? '<li class="warn">' + t("js.expired") + '</li>' : '<li>' + SVG.clock + t("js.expiresOn", { d: exp.toLocaleDateString(numLocale()) }) + '</li>') : '') + '</ul>' +
+      '<ul class="chips"><li>' + SVG.box + num(a.quantite_kg) + ' kg</li>' + (a.masquee ? '<li class="warn">' + t("js.hiddenByTeam") + '</li>' : '') + (exp ? (expired ? '<li class="warn">' + t("js.expired") + '</li>' : '<li>' + SVG.clock + t("js.expiresOn", { d: exp.toLocaleDateString(numLocale()) }) + '</li>') : '') + '</ul>' +
       '<div class="acts"><button class="btn alt sm" data-del="' + Number(a.id) + '">' + t("js.delete") + '</button></div></article>';
   }).join("");
   box.querySelectorAll("[data-del]").forEach(function (b) {
@@ -338,6 +340,28 @@ function syncChips() {
   });
 }
 
+// ---------- Accès discret à l'administration : 5 appuis rapides sur le logo ----------
+// Ouvre seulement la page de connexion admin ; les droits restent vérifiés par la base de données.
+// Le compte des appuis survit au changement de page (sur l'accueil, le logo ne recharge pas la page).
+function initSecretTap() {
+  var logo = document.querySelector("header.top .logo");
+  if (!logo || document.body.getAttribute("data-page") === "admin") return;
+  var KEY = "suuf_tap", TAPS = 5, GAP = 2000, mem = { n: 0, t: 0 };
+  function read() { try { var v = JSON.parse(sessionStorage.getItem(KEY) || "null"); if (v) return v; } catch (e) {} return mem; }
+  function write(o) { mem = o; try { sessionStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
+  logo.addEventListener("click", function (e) {
+    var now = Date.now(), s = read();
+    s.n = (now - s.t > GAP ? 0 : s.n) + 1; s.t = now;
+    if (s.n >= TAPS) {
+      write({ n: 0, t: 0 }); e.preventDefault();
+      if (navigator.vibrate) navigator.vibrate(40);
+      location.href = "admin.html"; return;
+    }
+    write(s);
+    if ($("list")) { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+  });
+}
+
 // ---------- Menu mobile + apparition au défilement ----------
 function initNav() {
   var b = $("burger"), m = $("menu"); if (!b || !m) return;
@@ -366,6 +390,7 @@ window.addEventListener("langchange", function () {
 });
 
 initNav();
+initSecretTap();
 initInstall();
 registerSW();
 initReveal();

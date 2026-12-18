@@ -206,7 +206,8 @@ var I18N = {
   "js.iosHint": "Sur iPhone : touchez le bouton Partager, puis « Sur l’écran d’accueil ».",
   "js.offline": "Pas de connexion : voici les dernières annonces enregistrées sur cet appareil ({d}).",
   "auth.consent": "En créant un compte, vous acceptez les <a href=\"legal.html#conditions\">conditions d’utilisation</a> et la <a href=\"legal.html#confidentialite\">politique de confidentialité</a>.",
-  "f.telPublic": "Ce numéro sera visible publiquement sur l’annonce."
+  "f.telPublic": "Ce numéro sera visible publiquement sur l’annonce.",
+  "js.hiddenByTeam": "Masquée par l’équipe"
  },
  "en": {
   "nav.how": "How it works",
@@ -411,7 +412,8 @@ var I18N = {
   "js.iosHint": "On iPhone: tap the Share button, then “Add to Home Screen”.",
   "js.offline": "No connection: here are the latest listings saved on this device ({d}).",
   "auth.consent": "By creating an account, you accept the <a href=\"legal.html#conditions\">terms of use</a> and the <a href=\"legal.html#confidentialite\">privacy policy</a>.",
-  "f.telPublic": "This number will be shown publicly on the listing."
+  "f.telPublic": "This number will be shown publicly on the listing.",
+  "js.hiddenByTeam": "Hidden by the team"
  },
  "ar": {
   "nav.how": "كيف يعمل",
@@ -616,7 +618,8 @@ var I18N = {
   "js.iosHint": "على الآيفون: اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».",
   "js.offline": "لا يوجد اتصال: هذه آخر الإعلانات المحفوظة على هذا الجهاز ({d}).",
   "auth.consent": "بإنشاء حساب، فإنك توافق على <a href=\"legal.html#conditions\">شروط الاستخدام</a> و<a href=\"legal.html#confidentialite\">سياسة الخصوصية</a>.",
-  "f.telPublic": "سيظهر هذا الرقم علناً في الإعلان."
+  "f.telPublic": "سيظهر هذا الرقم علناً في الإعلان.",
+  "js.hiddenByTeam": "أخفاها الفريق"
  },
  "wo": {
   "nav.how": "Naka la dox",
@@ -809,6 +812,8 @@ function numLocale() { return LANG_META[LANG].loc; }
 function storeGet() { try { return localStorage.getItem("suuf_lang"); } catch (e) { return null; } }
 function storeSet(v) { try { localStorage.setItem("suuf_lang", v); } catch (e) {} }
 function detectLang() {
+  var forced = document.body && document.body.getAttribute("data-force-lang");
+  if (forced && I18N[forced]) return forced;
   var m = /[?&]lang=(fr|wo|ar|en)\b/.exec(location.search);
   if (m) { storeSet(m[1]); return m[1]; }
   var s = storeGet(); if (s && I18N[s]) return s;
